@@ -1,0 +1,3015 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>clock: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">hotline/clock/entity.go (100.0%)</option>
+				
+				<option value="file1">hotline/clock/manual.go (100.0%)</option>
+				
+				<option value="file2">hotline/clock/system.go (100.0%)</option>
+				
+				<option value="file3">hotline/concurrency/fanout.go (100.0%)</option>
+				
+				<option value="file4">hotline/concurrency/scope.go (100.0%)</option>
+				
+				<option value="file5">hotline/concurrency/scope_workers.go (100.0%)</option>
+				
+				<option value="file6">hotline/http/mux.go (100.0%)</option>
+				
+				<option value="file7">hotline/http/retry_roundtripper.go (100.0%)</option>
+				
+				<option value="file8">hotline/ingestions/egress/proxy.go (100.0%)</option>
+				
+				<option value="file9">hotline/ingestions/entity.go (100.0%)</option>
+				
+				<option value="file10">hotline/ingestions/otel/envoy_semantics.go (100.0%)</option>
+				
+				<option value="file11">hotline/ingestions/otel/http_handler.go (100.0%)</option>
+				
+				<option value="file12">hotline/ingestions/otel/proto_converter.go (100.0%)</option>
+				
+				<option value="file13">hotline/ingestions/otel/standard_semantics.go (100.0%)</option>
+				
+				<option value="file14">hotline/reporters/otel_reporter.go (100.0%)</option>
+				
+				<option value="file15">hotline/reporters/scoped_otel_reporter.go (100.0%)</option>
+				
+				<option value="file16">hotline/schemas/entity.go (100.0%)</option>
+				
+				<option value="file17">hotline/schemas/request_validator.go (100.0%)</option>
+				
+				<option value="file18">hotline/servicelevels/bucketed_counter.go (100.0%)</option>
+				
+				<option value="file19">hotline/servicelevels/http_api_slo.go (100.0%)</option>
+				
+				<option value="file20">hotline/servicelevels/http_state_breakdown.go (100.0%)</option>
+				
+				<option value="file21">hotline/servicelevels/latency_histogram.go (100.0%)</option>
+				
+				<option value="file22">hotline/servicelevels/latency_slo.go (100.0%)</option>
+				
+				<option value="file23">hotline/servicelevels/sliding_window.go (100.0%)</option>
+				
+				<option value="file24">hotline/servicelevels/slo_pipeline.go (100.0%)</option>
+				
+				<option value="file25">hotline/servicelevels/state_slo.go (100.0%)</option>
+				
+				<option value="file26">hotline/servicelevels/tags_histogram.go (100.0%)</option>
+				
+				<option value="file27">hotline/servicelevels/units.go (100.0%)</option>
+				
+				<option value="file28">hotline/uuid/v7.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package clock
+
+import "time"
+
+type NowFunc func() time.Time
+
+type ManagedTime interface {
+        Now() time.Time
+        Sleep(time.Duration)
+        TickPeriodically(duration time.Duration, handler func(now time.Time)) func()
+
+        AfterFunc(d time.Duration, f func(now time.Time))
+}
+
+func ParseTime(nowString string) time.Time <span class="cov10" title="15546">{
+        now, _ := time.Parse(time.RFC3339, nowString)
+        return now
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package clock
+
+import (
+        "sync"
+        "time"
+)
+
+type ManualClock struct {
+        now          time.Time
+        tickers      map[int64]*manualTicker
+        tickerIDs    int64
+        s            *sync.Mutex
+        advanceOnNow time.Duration
+}
+
+func NewManualClock(now time.Time, advanceOnNow time.Duration) *ManualClock <span class="cov5" title="36">{
+        return &amp;ManualClock{
+                now:          now,
+                tickers:      make(map[int64]*manualTicker),
+                s:            &amp;sync.Mutex{},
+                advanceOnNow: advanceOnNow,
+        }
+}</span>
+
+type manualTicker struct {
+        handler       func(now time.Time)
+        monotonicTime time.Time
+        duration      time.Duration
+}
+
+func (m *manualTicker) tick(now time.Time) <span class="cov4" title="18">{
+        tick := m.monotonicTime.Add(m.duration)
+        for tick.Before(now) || tick.Equal(now) </span><span class="cov10" title="1293">{
+                m.monotonicTime = tick
+                m.handler(m.monotonicTime)
+                tick = m.monotonicTime.Add(m.duration)
+        }</span>
+}
+
+func (m *manualTicker) reset(now time.Time) <span class="cov2" title="3">{
+        m.monotonicTime = now
+}</span>
+
+func (t *ManualClock) Now() time.Time <span class="cov6" title="69">{
+        t.s.Lock()
+        currentTime := t.now
+        t.s.Unlock()
+
+        if t.advanceOnNow &gt; 0 </span><span class="cov5" title="39">{
+                t.Advance(t.advanceOnNow)
+        }</span>
+
+        <span class="cov6" title="69">return currentTime</span>
+}
+
+func (t *ManualClock) Sleep(d time.Duration) <span class="cov2" title="3">{
+        t.Advance(d)
+}</span>
+
+func (t *ManualClock) Advance(duration time.Duration) <span class="cov6" title="57">{
+        t.s.Lock()
+        t.now = t.now.Add(duration)
+        currentTime := t.now
+        currentTickers := t.tickers
+        t.s.Unlock()
+
+        for _, ticker := range currentTickers </span><span class="cov4" title="18">{
+                ticker.tick(currentTime)
+        }</span>
+}
+
+func (t *ManualClock) TickPeriodically(duration time.Duration, handler func(t time.Time)) func() <span class="cov3" title="6">{
+        now := t.Now()
+        t.s.Lock()
+        t.tickerIDs++
+        key := t.tickerIDs
+        t.tickers[key] = &amp;manualTicker{
+                handler:       handler,
+                monotonicTime: now,
+                duration:      duration,
+        }
+        t.s.Unlock()
+
+        return func() </span><span class="cov3" title="6">{
+                t.s.Lock()
+                delete(t.tickers, key)
+                t.s.Unlock()
+        }</span>
+}
+
+func (t *ManualClock) AfterFunc(duration time.Duration, f func(now time.Time)) <span class="cov4" title="15">{
+        now := t.Now()
+        t.s.Lock()
+        t.tickerIDs++
+        key := t.tickerIDs
+        t.tickers[key] = &amp;manualTicker{
+                handler: func(now time.Time) </span><span class="cov9" title="1203">{
+                        t.s.Lock()
+                        delete(t.tickers, key)
+                        t.s.Unlock()
+                        f(now)
+                }</span>,
+                monotonicTime: now,
+                duration:      duration,
+        }
+        <span class="cov4" title="15">t.s.Unlock()</span>
+}
+
+func (t *ManualClock) Reset(now time.Time) <span class="cov2" title="3">{
+        t.s.Lock()
+        defer t.s.Unlock()
+
+        t.now = now
+        for _, ticker := range t.tickers </span><span class="cov2" title="3">{
+                ticker.reset(t.now)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package clock
+
+import "time"
+
+type SystemClock struct {
+}
+
+func NewSystemClock() *SystemClock <span class="cov6" title="9">{
+        return &amp;SystemClock{}
+}</span>
+
+func (m *SystemClock) Now() time.Time <span class="cov7" title="12">{
+        return time.Now()
+}</span>
+
+func (m *SystemClock) Sleep(d time.Duration) <span class="cov3" title="3">{
+        time.Sleep(d)
+}</span>
+
+func (m *SystemClock) TickPeriodically(duration time.Duration, handler func(t time.Time)) func() <span class="cov3" title="3">{
+        ticker := time.NewTicker(duration)
+        go func() </span><span class="cov3" title="3">{
+                for t := range ticker.C </span><span class="cov10" title="30">{
+                        handler(t)
+                }</span>
+        }()
+        <span class="cov3" title="3">return ticker.Stop</span>
+}
+
+func (m *SystemClock) AfterFunc(d time.Duration, f func(now time.Time)) <span class="cov3" title="3">{
+        time.AfterFunc(d, func() </span><span class="cov3" title="3">{
+                f(time.Now())
+        }</span>)
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package concurrency
+
+import (
+        "context"
+        "hash/fnv"
+)
+
+type FanOut[M any, S any] struct {
+        channels []chan M
+        scopes   *Scopes[S]
+}
+
+func NewFanOut[M any, S any](scopes *Scopes[S], queueProcessor func(ctx context.Context, m M, scope *S)) *FanOut[M, S] <span class="cov3" title="27">{
+        channels := make([]chan M, scopes.Len())
+        for i := range channels </span><span class="cov4" title="171">{
+                channels[i] = make(chan M)
+        }</span>
+
+        <span class="cov3" title="27">i := 0
+        for queueID, scope := range scopes.ForEachScope() </span><span class="cov4" title="171">{
+                go func(ctx context.Context, messages chan M, processID string, queueScope *S) </span><span class="cov4" title="171">{
+                        for message := range messages </span><span class="cov10" title="314604">{
+                                queueProcessor(ctx, message, queueScope)
+                        }</span>
+                }(scope.Ctx, channels[i], queueID, scope.Value)
+                <span class="cov4" title="171">i++</span>
+        }
+
+        <span class="cov3" title="27">return &amp;FanOut[M, S]{
+                channels: channels,
+                scopes:   scopes,
+        }</span>
+}
+
+func (f *FanOut[M, S]) Send(id []byte, m M) <span class="cov9" title="312087">{
+        if len(f.channels) == 0 </span><span class="cov1" title="3">{
+                return
+        }</span>
+
+        <span class="cov9" title="312084">index := 0
+        hash := fnv.New32()
+        _, hashErr := hash.Write(id)
+        if hashErr == nil </span><span class="cov9" title="312084">{
+                idHash := int(hash.Sum32())
+                index = idHash % len(f.channels)
+        }</span>
+        <span class="cov9" title="312084">f.channels[index] &lt;- m</span>
+}
+
+func (f *FanOut[M, S]) Broadcast(m M) <span class="cov5" title="315">{
+        for i := range f.channels </span><span class="cov6" title="2520">{
+                f.channels[i] &lt;- m
+        }</span>
+}
+
+func (f *FanOut[M, S]) Close() <span class="cov2" title="12">{
+        for i := range f.channels </span><span class="cov3" title="51">{
+                close(f.channels[i])
+        }</span>
+        <span class="cov2" title="12">f.scopes = nil</span>
+}
+
+type ScopedAction[S any] interface {
+        Execute(ctx context.Context, scope *S)
+}
+
+func NewActionFanOut[S any](scopes *Scopes[S]) *FanOut[ScopedAction[S], S] <span class="cov3" title="27">{
+        return NewFanOut(scopes, func(ctx context.Context, action ScopedAction[S], scope *S) </span><span class="cov10" title="314604">{
+                action.Execute(ctx, scope)
+        }</span>)
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package concurrency
+
+import (
+        "context"
+        "iter"
+        "maps"
+)
+
+type contextQueueID struct{}
+
+var contextQueueIDName = contextQueueID{}
+
+func GetScopeIDFromContext(ctx context.Context) string <span class="cov10" title="332454">{
+        name, _ := ctx.Value(contextQueueIDName).(string)
+        return name
+}</span>
+
+type Scope[S any] struct {
+        Ctx   context.Context
+        Value *S
+}
+
+type Scopes[S any] struct {
+        names  []string
+        scopes map[string]*Scope[S]
+}
+
+func NewScopes[S any](names []string, createScope func(ctx context.Context) *S) *Scopes[S] <span class="cov3" title="42">{
+        scopes := make(map[string]*Scope[S], len(names))
+        for _, name := range names </span><span class="cov4" title="252">{
+                ctx := context.WithValue(context.Background(), contextQueueIDName, name)
+                scopes[name] = &amp;Scope[S]{
+                        Ctx:   ctx,
+                        Value: createScope(ctx),
+                }
+        }</span>
+        <span class="cov3" title="42">return &amp;Scopes[S]{
+                names:  names,
+                scopes: scopes,
+        }</span>
+}
+
+func (s *Scopes[S]) Len() int <span class="cov3" title="42">{
+        return len(s.names)
+}</span>
+
+func (s *Scopes[S]) ForEachScope() iter.Seq2[string, *Scope[S]] <span class="cov4" title="71">{
+        return maps.All(s.scopes)
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package concurrency
+
+import "context"
+
+type ScopeWorkers[S any, W any, M any] struct {
+        workers      map[string]*scopedWorker[S, W]
+        inputChannel chan *M
+}
+
+type scopedWorker[S any, W any] struct {
+        worker *W
+        scope  *Scope[S]
+}
+
+func NewScopeWorkers[W any, S any, M any](
+        scopes *Scopes[S],
+        workerCreator func(cxt context.Context, scope *S) *W,
+        executor func(ctx context.Context, scope *S, worker *W, message *M),
+        inputChannelLength int,
+) *ScopeWorkers[S, W, M] <span class="cov3" title="15">{
+        inputChannel := make(chan *M, inputChannelLength)
+        workers := make(map[string]*scopedWorker[S, W], scopes.Len())
+        for scopeID, scope := range scopes.ForEachScope() </span><span class="cov4" title="81">{
+                worker := workerCreator(scope.Ctx, scope.Value)
+                workers[scopeID] = &amp;scopedWorker[S, W]{
+                        worker: worker,
+                        scope:  scope,
+                }
+                go func(scope *Scope[S], worker *W) </span><span class="cov4" title="81">{
+                        for msg := range inputChannel </span><span class="cov9" title="33033">{
+                                executor(scope.Ctx, scope.Value, worker, msg)
+                        }</span>
+                }(scope, worker)
+        }
+        <span class="cov3" title="15">return &amp;ScopeWorkers[S, W, M]{
+                workers:      workers,
+                inputChannel: inputChannel,
+        }</span>
+}
+
+func (w *ScopeWorkers[S, W, M]) Execute(m *M) <span class="cov10" title="33036">{
+        w.inputChannel &lt;- m
+}</span>
+
+func (w *ScopeWorkers[S, W, M]) Close() <span class="cov2" title="9">{
+        close(w.inputChannel)
+}</span>
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package http
+
+import (
+        "fmt"
+        "iter"
+        "sort"
+        "strings"
+)
+
+type RequestLocator struct {
+        Method string
+        Path   string
+        Host   string
+        Port   int
+}
+
+func (l *RequestLocator) Normalize() RequestLocator <span class="cov10" title="6165">{
+        return RequestLocator{
+                Method: strings.ToUpper(l.Method),
+                Path:   strings.ToLower(l.Path),
+                Host:   strings.ToLower(l.Host),
+                Port:   l.Port,
+        }
+}</span>
+
+type Mux[H any] struct {
+        entries []patternEntry[H]
+}
+type patternEntry[H any] struct {
+        route   Route
+        pattern *RoutePattern
+        handler *H
+}
+
+func (m *Mux[H]) LocaleHandler(locator RequestLocator) *H <span class="cov9" title="6087">{
+        for _, entry := range m.entries </span><span class="cov9" title="6084">{
+                if entry.pattern.Matches(locator) </span><span class="cov9" title="6084">{
+                        return entry.handler
+                }</span>
+        }
+        <span class="cov2" title="3">return nil</span>
+}
+
+func (m *Mux[H]) Upsert(route Route, handler *H) <span class="cov5" title="72">{
+        for index, entry := range m.entries </span><span class="cov4" title="27">{
+                if entry.route == route </span><span class="cov2" title="6">{
+                        m.entries[index].handler = handler
+                        return
+                }</span>
+        }
+
+        <span class="cov5" title="66">pattern := NewRoutePattern(route)
+        m.entries = append(m.entries, patternEntry[H]{
+                route:   route,
+                pattern: pattern,
+                handler: handler,
+        })
+
+        sort.SliceStable(m.entries, func(i, j int) bool </span><span class="cov4" title="21">{
+                return len(m.entries[i].pattern.ID) &gt; len(m.entries[j].pattern.ID)
+        }</span>)
+}
+
+func (m *Mux[H]) Handlers() iter.Seq2[Route, H] <span class="cov4" title="39">{
+        return func(yield func(Route, H) bool) </span><span class="cov4" title="39">{
+                for _, entry := range m.entries </span><span class="cov4" title="48">{
+                        if !yield(entry.route, *entry.handler) </span><span class="cov2" title="3">{
+                                break</span>
+                        }
+                }
+        }
+}
+
+func (m *Mux[H]) Delete(route Route) <span class="cov2" title="6">{
+        for index, entry := range m.entries </span><span class="cov2" title="6">{
+                if entry.route == route </span><span class="cov2" title="6">{
+                        m.entries = append(m.entries[:index], m.entries[index+1:]...)
+                        return
+                }</span>
+        }
+}
+
+const AnyPort = 0
+const AnyMethod = ""
+const AnyHost = ""
+
+type Route struct {
+        Method      string
+        PathPattern string // /user/{user-id}/login/{session-id}/
+        Host        string
+        Port        int
+}
+
+func (r *Route) Normalize() Route <span class="cov5" title="87">{
+        return Route{
+                Method:      strings.ToUpper(r.Method),
+                PathPattern: strings.ToLower(r.PathPattern),
+                Host:        strings.ToLower(r.Host),
+                Port:        r.Port,
+        }
+}</span>
+
+func (r *Route) ID() string <span class="cov5" title="54">{
+        if r.Port == AnyPort </span><span class="cov5" title="51">{
+                return fmt.Sprintf("%s:%s::%s", r.Method, r.Host, r.PathPattern)
+        }</span>
+        <span class="cov2" title="3">return fmt.Sprintf("%s:%s:%d:%s", r.Method, r.Host, r.Port, r.PathPattern)</span>
+}
+
+type RoutePattern struct {
+        ID        string
+        route     Route
+        preParsed []pathPart
+}
+
+func NewRoutePattern(route Route) *RoutePattern <span class="cov5" title="87">{
+        normalized := route.Normalize()
+        parsed := parsePath(normalized.PathPattern)
+
+        return &amp;RoutePattern{
+                ID:        fmt.Sprintf("%s:%s:%d:%s", normalized.Method, normalized.Host, normalized.Port, parsed.ID()),
+                route:     normalized,
+                preParsed: parsed,
+        }
+}</span>
+
+type pathPart struct {
+        valueLower string
+        isWildcard bool
+        name       string // name of the wildcard (e.g., "user-id" for {user-id})
+}
+
+const urlDelimiter = "/"
+
+type pathParts []pathPart
+
+func (p pathParts) ID() string <span class="cov5" title="87">{
+        id := ""
+        for _, part := range p </span><span class="cov5" title="78">{
+                if part.isWildcard </span><span class="cov3" title="18">{
+                        id += "/{}"
+                }</span> else<span class="cov5" title="60"> {
+                        id += "/" + part.valueLower
+                }</span>
+        }
+        <span class="cov5" title="87">return id</span>
+}
+
+func parsePath(pathPattern string) pathParts <span class="cov5" title="87">{
+        normalized := normalizedPathParts(pathPattern)
+        if len(normalized) == 0 </span><span class="cov4" title="30">{
+                return pathParts{}
+        }</span>
+
+        <span class="cov5" title="57">parts := make(pathParts, 0, len(normalized))
+        for _, part := range normalized </span><span class="cov5" title="78">{
+                isWildcard, name := parseWildcard(part)
+                parts = append(parts, pathPart{
+                        valueLower: part,
+                        isWildcard: isWildcard,
+                        name:       name,
+                })
+        }</span>
+        <span class="cov5" title="57">return parts</span>
+}
+
+func parseWildcard(part string) (bool, string) <span class="cov5" title="78">{
+        if len(part) &gt;= 2 &amp;&amp; part[0] == '{' &amp;&amp; part[len(part)-1] == '}' </span><span class="cov3" title="18">{
+                name := part[1 : len(part)-1]
+                return true, name
+        }</span>
+        <span class="cov5" title="60">return false, ""</span>
+}
+
+func (p *RoutePattern) Matches(locator RequestLocator) bool <span class="cov10" title="6165">{
+        locator = locator.Normalize()
+        if p.route.Method != AnyMethod &amp;&amp; p.route.Method != locator.Method </span><span class="cov2" title="3">{
+                return false
+        }</span>
+
+        <span class="cov9" title="6162">if p.route.Host != AnyHost &amp;&amp; p.route.Host != locator.Host </span><span class="cov2" title="3">{
+                return false
+        }</span>
+
+        <span class="cov9" title="6159">if p.route.Port != AnyPort &amp;&amp; p.route.Port != locator.Port </span><span class="cov2" title="3">{
+                return false
+        }</span>
+
+        <span class="cov9" title="6156">return p.matchesPath(locator.Path)</span>
+}
+
+func (p *RoutePattern) matchesPath(path string) bool <span class="cov9" title="6156">{
+        if len(p.preParsed) == 0 </span><span class="cov9" title="6072">{
+                return true
+        }</span>
+
+        <span class="cov5" title="84">pathParts := normalizedPathParts(path)
+
+        if len(pathParts) &lt; len(p.preParsed) </span><span class="cov4" title="21">{
+                return false
+        }</span>
+
+        <span class="cov5" title="63">for i, part := range p.preParsed </span><span class="cov5" title="99">{
+                if part.isWildcard </span><span class="cov4" title="27">{
+                        continue</span>
+                }
+
+                <span class="cov5" title="72">if part.valueLower != pathParts[i] </span><span class="cov2" title="3">{
+                        return false
+                }</span>
+        }
+        <span class="cov5" title="60">return true</span>
+}
+
+func normalizedPathParts(path string) []string <span class="cov6" title="171">{
+        var pathParts []string
+        parts := strings.Split(strings.Trim(path, urlDelimiter), urlDelimiter)
+        pathParts = make([]string, 0, len(parts))
+        for _, part := range parts </span><span class="cov6" title="258">{
+                if len(part) != 0 </span><span class="cov6" title="222">{
+                        pathParts = append(pathParts, part)
+                }</span>
+        }
+        <span class="cov6" title="171">return pathParts</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package http
+
+import (
+        "bytes"
+        "io"
+        "math"
+        "net/http"
+        "time"
+)
+
+type RetryRoundTripper struct {
+        origin      http.RoundTripper
+        shouldRetry IsRetryableResponse
+
+        retryMax int
+        backoff  BackoffFunc
+        sleep    func(t time.Duration)
+}
+
+func RetryStatusCodes(retryStatus ...int) func(resp *http.Response, err error) bool <span class="cov5" title="78">{
+        retryCodes := make(map[int]int, len(retryStatus))
+        for _, status := range retryStatus </span><span class="cov7" title="285">{
+                retryCodes[status] = 0
+        }</span>
+
+        <span class="cov5" title="78">return func(resp *http.Response, err error) bool </span><span class="cov10" title="3078">{
+                if err != nil </span><span class="cov2" title="3">{
+                        return false
+                }</span>
+                <span class="cov9" title="3075">_, found := retryCodes[resp.StatusCode]
+                return found</span>
+        }
+}
+
+func WrapWithRetries(origin http.RoundTripper, shouldRetry func(resp *http.Response, err error) bool, retryMax int, inSeconds float64, sleep func(t time.Duration)) *RetryRoundTripper <span class="cov5" title="81">{
+        backoff := ExponentialBackoff{
+                Exponent: inSeconds,
+        }
+
+        return &amp;RetryRoundTripper{
+                origin:      origin,
+                shouldRetry: shouldRetry,
+                retryMax:    retryMax,
+                backoff:     backoff.Delay,
+                sleep:       sleep,
+        }
+}</span>
+
+type IsRetryableResponse func(resp *http.Response, err error) bool
+type BackoffFunc func(retryCount int) time.Duration
+
+type ExponentialBackoff struct {
+        Exponent float64
+}
+
+func (e *ExponentialBackoff) Delay(retryCount int) time.Duration <span class="cov4" title="30">{
+        millis := int64(math.Pow(e.Exponent, float64(retryCount)) * 1000)
+        return time.Duration(millis) * time.Millisecond
+}</span>
+
+func (t *RetryRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) <span class="cov9" title="3051">{
+        var bodyBytes []byte
+        if req.Body != nil </span><span class="cov9" title="3051">{
+                bodyBytes, _ = io.ReadAll(req.Body)
+                req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+        }</span>
+
+        <span class="cov9" title="3051">response, responseErr := t.origin.RoundTrip(req)
+        retries := 0
+        for t.shouldRetry(response, responseErr) &amp;&amp; retries &lt; t.retryMax </span><span class="cov4" title="30">{
+                if response.Body != nil </span><span class="cov4" title="30">{
+                        _, _ = io.ReadAll(response.Body)
+                        _ = response.Body.Close()
+                }</span>
+                <span class="cov4" title="30">t.sleep(t.backoff(retries + 1))
+
+                if req.Body != nil </span><span class="cov4" title="30">{
+                        req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+                }</span>
+                <span class="cov4" title="30">response, responseErr = t.origin.RoundTrip(req)
+                retries++</span>
+        }
+
+        <span class="cov9" title="3051">return response, responseErr</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package egress
+
+import (
+        "context"
+        "errors"
+        "hotline/clock"
+        "hotline/ingestions"
+        "hotline/integrations"
+        "hotline/uuid"
+        "io"
+        "log"
+        "net/http"
+        "net/http/httptrace"
+        "strconv"
+        "time"
+)
+
+type RequestSemantics struct {
+        IntegrationIDName string
+        RequestIDName     string
+}
+
+var DefaultRequestSemantics = RequestSemantics{
+        IntegrationIDName: "User-Agent", // required
+        RequestIDName:     "x-request-id",
+}
+
+type Proxy struct {
+        transport http.RoundTripper
+        timeout   time.Duration
+        ingestion func(req *ingestions.HttpRequest)
+        time      clock.ManagedTime
+        v7        uuid.V7StringGenerator
+        semantics *RequestSemantics
+}
+
+func New(
+        transport http.RoundTripper,
+        ingestion func(req *ingestions.HttpRequest),
+        time clock.ManagedTime,
+        timeout time.Duration,
+        v7 uuid.V7StringGenerator,
+        semantics *RequestSemantics) *Proxy <span class="cov4" title="18">{
+        return &amp;Proxy{
+                ingestion: ingestion,
+                transport: transport,
+                timeout:   timeout,
+                time:      time,
+                v7:        v7,
+                semantics: semantics,
+        }
+}</span>
+
+func (p *Proxy) ServeHTTP(rw http.ResponseWriter, req *http.Request) <span class="cov4" title="18">{
+        receivedTime := p.time.Now()
+        v7String, v7Err := p.v7(receivedTime)
+        if v7Err != nil </span><span class="cov2" title="3">{
+                log.Printf("Error generating v7 string: %s", v7Err.Error())
+                rw.WriteHeader(http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov4" title="15">integrationID, parseErr := parseIntegrationID(req.Header.Get(p.semantics.IntegrationIDName))
+        if parseErr != nil </span><span class="cov2" title="3">{
+                log.Printf("Error parsing integration id: %s", parseErr.Error())
+                rw.WriteHeader(http.StatusBadRequest)
+                return
+        }</span>
+
+        <span class="cov4" title="12">ingestedRequest := &amp;ingestions.HttpRequest{
+                ID:              v7String,
+                IntegrationID:   integrationID,
+                ProtocolVersion: req.Proto,
+                Method:          req.Method,
+                URL:             req.URL,
+                StartTime:       receivedTime,
+                CorrelationID:   req.Header.Get(p.semantics.RequestIDName),
+        }
+
+        reqCtx, cancel := context.WithCancel(req.Context())
+        defer cancel()
+        p.time.AfterFunc(p.timeout, func(_ time.Time) </span><span class="cov10" title="1200">{
+                cancel()
+        }</span>)
+        <span class="cov4" title="12">trace := &amp;httptrace.ClientTrace{}
+        resp, respErr := p.transport.RoundTrip(req.WithContext(httptrace.WithClientTrace(reqCtx, trace)))
+        if respErr != nil </span><span class="cov3" title="6">{
+                if errors.Is(respErr, context.Canceled) </span><span class="cov2" title="3">{
+                        log.Printf("Error proxying request: timeout")
+                        rw.WriteHeader(http.StatusGatewayTimeout)
+                        ingestedRequest.ErrorType = "timeout"
+                        p.ingestion(ingestedRequest)
+                        return
+                }</span>
+
+                <span class="cov2" title="3">log.Printf("Error proxying request: %s", respErr.Error())
+                rw.WriteHeader(http.StatusBadGateway)
+                ingestedRequest.ErrorType = "unknown"
+                p.ingestion(ingestedRequest)
+                return</span>
+        }
+        <span class="cov3" title="6">defer func() </span><span class="cov3" title="6">{
+                _ = resp.Body.Close()
+        }</span>()
+        <span class="cov3" title="6">for key, values := range resp.Header </span><span class="cov4" title="12">{
+                rw.Header()[key] = values
+        }</span>
+        <span class="cov3" title="6">rw.WriteHeader(resp.StatusCode)
+        _, copyErr := io.Copy(rw, resp.Body)
+        if copyErr != nil </span><span class="cov2" title="3">{
+                log.Printf("Error copying response, http status already sent,: %s", copyErr.Error())
+                ingestedRequest.ErrorType = "proxy_copy_err"
+                p.ingestion(ingestedRequest)
+                return
+        }</span>
+
+        <span class="cov2" title="3">ingestedRequest.StatusCode = strconv.Itoa(resp.StatusCode)
+        ingestedRequest.EndTime = p.time.Now()
+        p.ingestion(ingestedRequest)</span>
+}
+
+func parseIntegrationID(headerValue string) (integrations.ID, error) <span class="cov4" title="15">{
+        if len(headerValue) == 0 </span><span class="cov2" title="3">{
+                return "", errors.New("integration id not found")
+        }</span>
+        <span class="cov4" title="12">return integrations.ID(headerValue), nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package ingestions
+
+import (
+        "hotline/integrations"
+        "hotline/servicelevels"
+        "net/url"
+        "time"
+)
+
+type IngestHttpRequests func(req []*HttpRequest)
+
+type HttpRequest struct {
+        ID              string
+        IntegrationID   integrations.ID
+        ProtocolVersion string
+        Method          string
+        StatusCode      string
+        URL             *url.URL
+        StartTime       time.Time
+        EndTime         time.Time
+        ErrorType       string
+        CorrelationID   string
+}
+
+func ToSLORequestMessage(requests []*HttpRequest, now time.Time) []*servicelevels.IngestRequestsMessage <span class="cov10" title="9">{
+        byIntegrationId := make(map[integrations.ID][]*HttpRequest)
+        for _, request := range requests </span><span class="cov8" title="6">{
+                byIntegrationId[request.IntegrationID] = append(byIntegrationId[request.IntegrationID], request)
+        }</span>
+        <span class="cov10" title="9">var result []*servicelevels.IngestRequestsMessage
+        for integrationID, httpRequests := range byIntegrationId </span><span class="cov8" title="6">{
+                var reqs []*servicelevels.HttpRequest
+                for _, httpRequest := range httpRequests </span><span class="cov8" title="6">{
+                        reqs = append(reqs, ToSLORequest(httpRequest))
+                }</span>
+                <span class="cov8" title="6">result = append(result, &amp;servicelevels.IngestRequestsMessage{
+                        Now:  now,
+                        ID:   integrationID,
+                        Reqs: reqs,
+                })</span>
+        }
+        <span class="cov10" title="9">return result</span>
+}
+
+func ToSLOSingleRequestMessage(request *HttpRequest, now time.Time) *servicelevels.IngestRequestsMessage <span class="cov5" title="3">{
+        return &amp;servicelevels.IngestRequestsMessage{
+                ID:  request.IntegrationID,
+                Now: now,
+                Reqs: []*servicelevels.HttpRequest{
+                        ToSLORequest(request),
+                },
+        }
+}</span>
+
+func ToSLORequest(httpRequest *HttpRequest) *servicelevels.HttpRequest <span class="cov10" title="9">{
+        latency := servicelevels.LatencyMs(
+                httpRequest.EndTime.Sub(httpRequest.StartTime).Milliseconds())
+        state := httpRequest.ErrorType
+        if len(httpRequest.StatusCode) &gt; 0 </span><span class="cov8" title="6">{
+                state = httpRequest.StatusCode
+        }</span>
+        <span class="cov10" title="9">return &amp;servicelevels.HttpRequest{
+                Latency: latency,
+                State:   state,
+                Method:  httpRequest.Method,
+                URL:     httpRequest.URL,
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package otel
+
+import (
+        "fmt"
+        "hotline/ingestions"
+        "hotline/integrations"
+        "net/url"
+        "time"
+
+        coltracepb "go.opentelemetry.io/proto/otlp/collector/trace/v1"
+)
+
+type EnvoyAttributeNames struct {
+        HttpRequestMethod      string // required
+        HttpStatusCode         string // conditionally required if no errorType
+        UrlFull                string // required
+        NetworkProtocolVersion string // Recommended
+        IntegrationID          string // Recommended
+        CorrelationID          string // optional
+}
+
+var EnvoyMappingNames = EnvoyAttributeNames{
+        HttpRequestMethod:      "http.method",
+        HttpStatusCode:         "http.status_code",
+        UrlFull:                "http.url",
+        NetworkProtocolVersion: "http.protocol",
+        IntegrationID:          "user_agent",
+        CorrelationID:          "guid:x-request-id",
+}
+
+type EnvoyMapping struct {
+        attNames EnvoyAttributeNames
+}
+
+func NewEnvoyMapping() *EnvoyMapping <span class="cov8" title="60">{
+        return &amp;EnvoyMapping{attNames: EnvoyMappingNames}
+}</span>
+
+func (h *EnvoyMapping) ConvertMessageToHttp(reqProto *coltracepb.ExportTraceServiceRequest) []*ingestions.HttpRequest <span class="cov8" title="57">{
+        var requests []*ingestions.HttpRequest
+        for _, resource := range reqProto.ResourceSpans </span><span class="cov8" title="69">{
+                for _, scope := range resource.ScopeSpans </span><span class="cov8" title="69">{
+                        for _, span := range scope.Spans </span><span class="cov10" title="138">{
+                                attrs := toMap(span.Attributes)
+                                id := fmt.Sprintf("%s:%s", span.TraceId, span.SpanId)
+                                correlationID, _ := attrs.GetStringValue(h.attNames.CorrelationID)
+                                method, foundMethod := attrs.GetStringValue(h.attNames.HttpRequestMethod)
+                                if !foundMethod </span><span class="cov9" title="126">{
+                                        continue</span>
+                                }
+                                <span class="cov5" title="12">statusCode, foundStatusCode := attrs.GetStringValue(h.attNames.HttpStatusCode)
+                                if !foundStatusCode </span><span class="cov3" title="3">{
+                                        continue</span>
+                                }
+
+                                <span class="cov5" title="9">fullUrlString, foundFullUrl := attrs.GetStringValue(h.attNames.UrlFull)
+                                if !foundFullUrl </span><span class="cov3" title="3">{
+                                        continue</span>
+                                }
+                                <span class="cov4" title="6">fullUrl, fullUrlParseErr := url.Parse(fullUrlString)
+                                if fullUrl == nil || fullUrlParseErr != nil </span><span class="cov3" title="3">{
+                                        continue</span>
+                                }
+
+                                <span class="cov3" title="3">protocolVersion, _ := attrs.GetStringValue(h.attNames.NetworkProtocolVersion)
+                                integrationID := fullUrl.Host
+                                hotlineIntegrationId, found := attrs.GetStringValue(h.attNames.IntegrationID)
+                                if found </span><span class="cov3" title="3">{
+                                        integrationID = hotlineIntegrationId
+                                }</span>
+
+                                <span class="cov3" title="3">requests = append(requests, &amp;ingestions.HttpRequest{
+                                        ID:              id,
+                                        IntegrationID:   integrations.ID(integrationID),
+                                        ProtocolVersion: protocolVersion,
+                                        Method:          method,
+                                        StatusCode:      statusCode,
+                                        URL:             fullUrl,
+                                        StartTime:       time.Unix(0, int64(span.StartTimeUnixNano)).UTC(),
+                                        EndTime:         time.Unix(0, int64(span.EndTimeUnixNano)).UTC(),
+                                        CorrelationID:   correlationID,
+                                })</span>
+                        }
+                }
+        }
+        <span class="cov8" title="57">return requests</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package otel
+
+import (
+        "hotline/ingestions"
+        "io"
+        "net/http"
+
+        coltracepb "go.opentelemetry.io/proto/otlp/collector/trace/v1"
+        "google.golang.org/protobuf/proto"
+)
+
+type MessageConverter interface {
+        Convert(c *coltracepb.ExportTraceServiceRequest) []*ingestions.HttpRequest
+}
+
+type TracesHandler struct {
+        ingestion        ingestions.IngestHttpRequests
+        messageConverter MessageConverter
+}
+
+func NewTracesHandler(ingestion ingestions.IngestHttpRequests, messageConverter MessageConverter) *TracesHandler <span class="cov9" title="60">{
+        return &amp;TracesHandler{
+                ingestion:        ingestion,
+                messageConverter: messageConverter,
+        }
+}</span>
+
+func (h *TracesHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) <span class="cov10" title="63">{
+        raw, readErr := io.ReadAll(req.Body)
+        defer func() </span><span class="cov10" title="63">{
+                _ = req.Body.Close()
+        }</span>()
+        <span class="cov10" title="63">if readErr != nil </span><span class="cov3" title="3">{
+                http.Error(w, "could not read body", http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov9" title="60">var reqProto coltracepb.ExportTraceServiceRequest
+        unmarshalErr := proto.Unmarshal(raw, &amp;reqProto)
+        if unmarshalErr != nil </span><span class="cov3" title="3">{
+                http.Error(w, "could not parse proto", http.StatusBadRequest)
+                return
+        }</span>
+        <span class="cov9" title="57">h.ingestion(h.messageConverter.Convert(&amp;reqProto))
+        w.WriteHeader(http.StatusCreated)</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package otel
+
+import (
+        "hotline/ingestions"
+
+        coltracepb "go.opentelemetry.io/proto/otlp/collector/trace/v1"
+)
+
+type ProtoConverter struct {
+        standard *StandardMapping
+        envoy    *EnvoyMapping
+}
+
+func NewProtoConverter() *ProtoConverter <span class="cov10" title="60">{
+        return &amp;ProtoConverter{
+                standard: NewStandardMapping(),
+                envoy:    NewEnvoyMapping(),
+        }
+}</span>
+
+func (p *ProtoConverter) Convert(c *coltracepb.ExportTraceServiceRequest) []*ingestions.HttpRequest <span class="cov9" title="57">{
+
+        reqs := p.envoy.ConvertMessageToHttp(c)
+        if len(reqs) &gt; 0 </span><span class="cov3" title="3">{
+                return reqs
+        }</span>
+
+        <span class="cov9" title="54">return p.standard.ConvertMessageToHttp(c)</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package otel
+
+import (
+        "fmt"
+        "hotline/ingestions"
+        "hotline/integrations"
+        "net/url"
+        "time"
+
+        coltracepb "go.opentelemetry.io/proto/otlp/collector/trace/v1"
+        commonpb "go.opentelemetry.io/proto/otlp/common/v1"
+        tracepb "go.opentelemetry.io/proto/otlp/trace/v1"
+)
+
+type AttributeNames struct {
+        HttpRequestMethod      string // required
+        HttpStatusCode         string // conditionally required if no errorType
+        UrlFull                string // required
+        NetworkProtocolVersion string // Recommended
+        IntegrationID          string // Recommended
+        ErrorType              string // conditionally required if no status code
+        CorrelationID          string // required
+}
+
+var StandardMappingNames = AttributeNames{
+        HttpRequestMethod:      "http.request.method",
+        HttpStatusCode:         "http.response.status_code",
+        UrlFull:                "url.full",
+        NetworkProtocolVersion: "network.protocol.version",
+        IntegrationID:          "user_agent.original",
+        ErrorType:              "error.type",
+}
+
+type StandardMapping struct {
+        attNames AttributeNames
+}
+
+func NewStandardMapping() *StandardMapping <span class="cov6" title="60">{
+        return &amp;StandardMapping{attNames: StandardMappingNames}
+}</span>
+
+// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#http-client
+func (h *StandardMapping) ConvertMessageToHttp(reqProto *coltracepb.ExportTraceServiceRequest) []*ingestions.HttpRequest <span class="cov6" title="54">{
+        var requests []*ingestions.HttpRequest
+        for _, resource := range reqProto.ResourceSpans </span><span class="cov6" title="66">{
+                for _, scope := range resource.ScopeSpans </span><span class="cov6" title="66">{
+                        for _, span := range scope.Spans </span><span class="cov7" title="135">{
+                                if span.Kind != tracepb.Span_SPAN_KIND_CLIENT </span><span class="cov2" title="3">{
+                                        continue</span>
+                                }
+                                <span class="cov7" title="132">attrs := toMap(span.Attributes)
+                                id := fmt.Sprintf("%s:%s", span.TraceId, span.SpanId)
+                                correlationID, _ := attrs.GetStringValue(h.attNames.CorrelationID)
+                                method, foundMethod := attrs.GetStringValue(h.attNames.HttpRequestMethod)
+                                if !foundMethod </span><span class="cov4" title="15">{
+                                        continue</span>
+                                }
+                                <span class="cov7" title="117">statusCode, foundStatusCode := attrs.GetStringValue(h.attNames.HttpStatusCode)
+                                errorType, foundErrorType := attrs.GetStringValue(h.attNames.ErrorType)
+                                if !foundStatusCode &amp;&amp; !foundErrorType </span><span class="cov2" title="3">{
+                                        continue</span>
+                                }
+
+                                <span class="cov7" title="114">fullUrlString, foundFullUrl := attrs.GetStringValue(h.attNames.UrlFull)
+                                if !foundFullUrl </span><span class="cov2" title="3">{
+                                        continue</span>
+                                }
+                                <span class="cov7" title="111">fullUrl, fullUrlParseErr := url.Parse(fullUrlString)
+                                if fullUrl == nil || fullUrlParseErr != nil </span><span class="cov2" title="3">{
+                                        continue</span>
+                                }
+
+                                <span class="cov6" title="108">protocolVersion, _ := attrs.GetStringValue(h.attNames.NetworkProtocolVersion)
+                                integrationID := fullUrl.Host
+                                hotlineIntegrationId, found := attrs.GetStringValue(h.attNames.IntegrationID)
+                                if found </span><span class="cov3" title="6">{
+                                        integrationID = hotlineIntegrationId
+                                }</span>
+                                <span class="cov6" title="108">if len(integrationID) == 0 </span><span class="cov2" title="3">{
+                                        continue</span>
+                                }
+
+                                <span class="cov6" title="105">requests = append(requests, &amp;ingestions.HttpRequest{
+                                        ID:              id,
+                                        IntegrationID:   integrations.ID(integrationID),
+                                        ProtocolVersion: protocolVersion,
+                                        Method:          method,
+                                        StatusCode:      statusCode,
+                                        URL:             fullUrl,
+                                        StartTime:       time.Unix(0, int64(span.StartTimeUnixNano)).UTC(),
+                                        EndTime:         time.Unix(0, int64(span.EndTimeUnixNano)).UTC(),
+                                        ErrorType:       errorType,
+                                        CorrelationID:   correlationID,
+                                })</span>
+                        }
+                }
+        }
+        <span class="cov6" title="54">return requests</span>
+}
+
+type AttributePBMap map[string]*commonpb.KeyValue
+
+func toMap(attributes []*commonpb.KeyValue) AttributePBMap <span class="cov8" title="270">{
+        values := make(AttributePBMap)
+        for _, attribute := range attributes </span><span class="cov9" title="1104">{
+                values[attribute.Key] = attribute
+        }</span>
+        <span class="cov8" title="270">return values</span>
+}
+
+func (m AttributePBMap) GetStringValue(name string) (string, bool) <span class="cov10" title="1131">{
+        attr, found := m[name]
+        if found </span><span class="cov8" title="501">{
+                return attr.Value.GetStringValue(), true
+        }</span>
+        <span class="cov9" title="630">return "", false</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package reporters
+
+import (
+        "bytes"
+        "compress/gzip"
+        "context"
+        "fmt"
+        http2 "hotline/http"
+        "hotline/servicelevels"
+        "net/http"
+        "net/url"
+        "time"
+
+        colmetricspb "go.opentelemetry.io/proto/otlp/collector/metrics/v1"
+        commonpb "go.opentelemetry.io/proto/otlp/common/v1"
+        metricspb "go.opentelemetry.io/proto/otlp/metrics/v1"
+        "google.golang.org/protobuf/proto"
+)
+
+type OtelUrl string
+
+func NewOtelUrl(secure bool, host string) (OtelUrl, error) <span class="cov4" title="36">{
+        scheme := "https"
+        if !secure </span><span class="cov3" title="30">{
+                scheme = "http"
+        }</span>
+        <span class="cov4" title="36">otelUrl, parseErr := url.ParseRequestURI(fmt.Sprintf("%s://%s/v1/metrics", scheme, host))
+        if parseErr != nil </span><span class="cov1" title="3">{
+                return "", parseErr
+        }</span>
+
+        <span class="cov4" title="33">return OtelUrl(otelUrl.String()), nil</span>
+}
+
+func (o *OtelUrl) String() string <span class="cov7" title="3051">{
+        return string(*o)
+}</span>
+
+type OtelReporterConfig struct {
+        OtelUrl   OtelUrl
+        Method    string
+        UserAgent string
+}
+
+type OtelReporter struct {
+        client       *http.Client
+        cfg          *OtelReporterConfig
+        protoMarshal func(proto.Message) ([]byte, error)
+        gzipWriter   *gzip.Writer
+}
+
+func NewOtelReporter(cfg *OtelReporterConfig, client *http.Client, gzipWriter *gzip.Writer, protoMarshal func(proto.Message) ([]byte, error)) *OtelReporter <span class="cov4" title="69">{
+        return &amp;OtelReporter{
+                client:       client,
+                cfg:          cfg,
+                protoMarshal: protoMarshal,
+                gzipWriter:   gzipWriter,
+        }
+}</span>
+
+func (o *OtelReporter) ReportChecks(ctx context.Context, report *servicelevels.CheckReport) error <span class="cov7" title="3051">{
+        var allMetrics []*metricspb.Metric
+        for _, check := range report.Checks </span><span class="cov7" title="3048">{
+                metrics := toMetrics(report.Now, check)
+                allMetrics = append(allMetrics, metrics...)
+        }</span>
+
+        <span class="cov7" title="3051">if len(allMetrics) == 0 </span><span class="cov1" title="3">{
+                return nil
+        }</span>
+
+        <span class="cov7" title="3048">message := &amp;colmetricspb.ExportMetricsServiceRequest{
+                ResourceMetrics: []*metricspb.ResourceMetrics{
+                        {
+                                ScopeMetrics: []*metricspb.ScopeMetrics{
+                                        {
+                                                Metrics: allMetrics,
+                                        },
+                                },
+                        },
+                },
+        }
+
+        marshalledBytes, marshalErr := o.protoMarshal(message)
+        if marshalErr != nil </span><span class="cov1" title="3">{
+                return marshalErr
+        }</span>
+
+        <span class="cov7" title="3045">bodyReader := bytes.NewReader(compressGzip(o.gzipWriter, marshalledBytes))
+        postReq, reqErr := http.NewRequestWithContext(
+                ctx,
+                o.cfg.Method,
+                o.cfg.OtelUrl.String(),
+                bodyReader)
+        if reqErr != nil </span><span class="cov1" title="3">{
+                return reqErr
+        }</span>
+
+        <span class="cov7" title="3042">postReq.Header.Set("User-Agent", o.cfg.UserAgent)
+        postReq.Header.Set("Content-Encoding", "gzip")
+        postReq.Header.Set("Content-Type", "application/x-protobuf")
+        postReq.ContentLength = -1
+
+        response, respErr := o.client.Do(postReq)
+        if respErr != nil </span><span class="cov1" title="3">{
+                return respErr
+        }</span>
+        <span class="cov7" title="3039">defer func() </span><span class="cov7" title="3039">{
+                _ = response.Body.Close()
+        }</span>()
+
+        <span class="cov7" title="3039">if sc := response.StatusCode; sc &gt;= 200 &amp;&amp; sc &lt;= 299 </span><span class="cov7" title="3003">{
+                return nil
+        }</span>
+        <span class="cov4" title="36">return fmt.Errorf("received unexpected status code: %d for req %s %s", response.StatusCode, postReq.Method, postReq.URL.String())</span>
+}
+
+func toMetrics(now time.Time, check servicelevels.Check) []*metricspb.Metric <span class="cov7" title="3048">{
+        var metrics []*metricspb.Metric
+        for _, slo := range check.SLO </span><span class="cov7" title="3048">{
+
+                attributes := []*commonpb.KeyValue{
+                        StringAttribute("integration_id", string(check.IntegrationID)),
+                        StringAttribute("metric", slo.Metric.Name),
+                        BoolAttribute("breached", slo.Breach != nil),
+                }
+                for key, val := range slo.Tags </span><span class="cov7" title="3048">{
+                        attributes = append(attributes, StringAttribute(key, val))
+                }</span>
+
+                <span class="cov7" title="3048">metricID := fmt.Sprintf("service_levels_%s", slo.Namespace)
+                metricIDEvents := metricID + "_events"
+
+                metrics = append(metrics, &amp;metricspb.Metric{
+                        Name: metricID,
+                        Unit: slo.Metric.Unit,
+                        Data: &amp;metricspb.Metric_Gauge{
+                                Gauge: &amp;metricspb.Gauge{
+                                        DataPoints: []*metricspb.NumberDataPoint{
+                                                {
+                                                        Attributes:   attributes,
+                                                        TimeUnixNano: uint64(now.UnixNano()),
+                                                        Value: &amp;metricspb.NumberDataPoint_AsDouble{
+                                                                AsDouble: slo.Metric.Value,
+                                                        },
+                                                },
+                                        },
+                                },
+                        },
+                }, &amp;metricspb.Metric{
+                        Name: metricIDEvents,
+                        Unit: "#",
+                        Data: &amp;metricspb.Metric_Sum{
+                                Sum: &amp;metricspb.Sum{
+                                        DataPoints: []*metricspb.NumberDataPoint{
+                                                {
+                                                        Attributes:   attributes,
+                                                        TimeUnixNano: uint64(now.UnixNano()),
+                                                        Value: &amp;metricspb.NumberDataPoint_AsInt{
+                                                                AsInt: slo.Metric.EventsCount,
+                                                        },
+                                                },
+                                        },
+                                        AggregationTemporality: metricspb.AggregationTemporality_AGGREGATION_TEMPORALITY_DELTA,
+                                },
+                        },
+                })
+
+                breakDownMetricID := metricID + "_breakdown"
+                breakDownCountID := breakDownMetricID + "_events"
+
+                for _, breakdown := range slo.Breakdown </span><span class="cov8" title="6096">{
+                        attributes = []*commonpb.KeyValue{
+                                StringAttribute("integration_id", string(check.IntegrationID)),
+                                StringAttribute("breakdown", breakdown.Name),
+                                StringAttribute("metric", slo.Metric.Name),
+                                BoolAttribute("breached", slo.Breach != nil),
+                        }
+                        for key, val := range slo.Tags </span><span class="cov8" title="6096">{
+                                attributes = append(attributes, StringAttribute(key, val))
+                        }</span>
+
+                        <span class="cov8" title="6096">metrics = append(metrics, &amp;metricspb.Metric{
+                                Name: breakDownMetricID,
+                                Unit: breakdown.Unit,
+                                Data: &amp;metricspb.Metric_Gauge{
+                                        Gauge: &amp;metricspb.Gauge{
+                                                DataPoints: []*metricspb.NumberDataPoint{
+                                                        {
+                                                                Attributes:   attributes,
+                                                                TimeUnixNano: uint64(now.UnixNano()),
+                                                                Value: &amp;metricspb.NumberDataPoint_AsDouble{
+                                                                        AsDouble: breakdown.Value,
+                                                                },
+                                                        },
+                                                },
+                                        },
+                                },
+                        }, &amp;metricspb.Metric{
+                                Name: breakDownCountID,
+                                Unit: "#",
+                                Data: &amp;metricspb.Metric_Sum{
+                                        Sum: &amp;metricspb.Sum{
+                                                DataPoints: []*metricspb.NumberDataPoint{
+                                                        {
+                                                                Attributes:   attributes,
+                                                                TimeUnixNano: uint64(now.UnixNano()),
+                                                                Value: &amp;metricspb.NumberDataPoint_AsInt{
+                                                                        AsInt: breakdown.EventsCount,
+                                                                },
+                                                        },
+                                                },
+                                                AggregationTemporality: metricspb.AggregationTemporality_AGGREGATION_TEMPORALITY_DELTA,
+                                        },
+                                },
+                        })</span>
+                }
+        }
+
+        <span class="cov7" title="3048">return metrics</span>
+}
+
+func StringAttribute(key string, value string) *commonpb.KeyValue <span class="cov10" title="33594">{
+        return &amp;commonpb.KeyValue{
+                Key: key,
+                Value: &amp;commonpb.AnyValue{
+                        Value: &amp;commonpb.AnyValue_StringValue{StringValue: value},
+                },
+        }
+}</span>
+
+func BoolAttribute(key string, value bool) *commonpb.KeyValue <span class="cov8" title="9162">{
+        return &amp;commonpb.KeyValue{
+                Key: key,
+                Value: &amp;commonpb.AnyValue{
+                        Value: &amp;commonpb.AnyValue_BoolValue{BoolValue: value},
+                },
+        }
+}</span>
+
+func DefaultOtelHttpClient(sleep func(t time.Duration)) *http.Client <span class="cov4" title="69">{
+        transport := &amp;http.Transport{}
+        roundTripper := http2.WrapWithRetries(
+                transport,
+                http2.RetryStatusCodes(
+                        http.StatusTooManyRequests,
+                        http.StatusBadGateway,
+                        http.StatusServiceUnavailable,
+                        http.StatusGatewayTimeout,
+                ),
+                5,
+                1.2,
+                sleep)
+
+        client := &amp;http.Client{
+                Timeout:   5 * time.Second,
+                Transport: roundTripper,
+        }
+        return client
+}</span>
+
+func compressGzip(gzip *gzip.Writer, in []byte) []byte <span class="cov7" title="3045">{
+        var compressedBytes bytes.Buffer
+        gzip.Reset(&amp;compressedBytes)
+        _, _ = gzip.Write(in)
+        _ = gzip.Close()
+        return compressedBytes.Bytes()
+}</span>
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package reporters
+
+import (
+        "compress/gzip"
+        "context"
+        "fmt"
+        "hotline/concurrency"
+        "hotline/servicelevels"
+        "io"
+        "log/slog"
+        "net/http"
+        "time"
+
+        "google.golang.org/protobuf/proto"
+)
+
+type ScopedOtelReporter struct {
+        workers *concurrency.ScopeWorkers[OtelReporterScope, OtelReporter, servicelevels.CheckReport]
+}
+
+type OtelReporterScope struct {
+        client *http.Client
+        gzip   *gzip.Writer
+}
+
+func NewEmptyOtelReporterScope(_ context.Context) *OtelReporterScope <span class="cov5" title="48">{
+        return &amp;OtelReporterScope{}
+}</span>
+
+func NewScopedOtelReporter(
+        scopes *concurrency.Scopes[OtelReporterScope],
+        sleep func(t time.Duration),
+        cfg *OtelReporterConfig,
+        inputChannelLength int,
+) *ScopedOtelReporter <span class="cov3" title="6">{
+        workers := concurrency.NewScopeWorkers(
+                scopes,
+                func(cxt context.Context, scope *OtelReporterScope) *OtelReporter </span><span class="cov5" title="48">{
+                        scope.client = DefaultOtelHttpClient(sleep)
+                        scope.gzip = gzip.NewWriter(io.Discard)
+
+                        userAgent := fmt.Sprintf("%s-%s", cfg.UserAgent, concurrency.GetScopeIDFromContext(cxt))
+                        scopedConfig := *cfg
+                        scopedConfig.UserAgent = userAgent
+
+                        return NewOtelReporter(&amp;scopedConfig, scope.client, scope.gzip, proto.Marshal)
+                }</span>,
+                func(ctx context.Context, _ *OtelReporterScope, worker *OtelReporter, message *servicelevels.CheckReport) <span class="cov10" title="3030">{
+                        reportErr := worker.ReportChecks(ctx, message)
+                        if reportErr != nil </span><span class="cov4" title="30">{
+                                slog.ErrorContext(ctx, "Failed to report SLO checks ", slog.Any("error", reportErr))
+                        }</span>
+                },
+                inputChannelLength)
+
+        <span class="cov3" title="6">return &amp;ScopedOtelReporter{
+                workers: workers,
+        }</span>
+}
+
+func (r *ScopedOtelReporter) ReportChecks(_ context.Context, check *servicelevels.CheckReport) <span class="cov10" title="3030">{
+        r.workers.Execute(check)
+}</span>
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package schemas
+
+import (
+        "fmt"
+        "hotline/uuid"
+        "time"
+)
+
+type ID string
+
+type IDGenerator func(now time.Time) (ID, error)
+
+func NewIDGenerator(generator uuid.V7StringGenerator) IDGenerator <span class="cov10" title="24">{
+        return func(now time.Time) (ID, error) </span><span class="cov10" title="24">{
+                v7Str, err := generator(now)
+                if err != nil </span><span class="cov4" title="3">{
+                        return "", err
+                }</span>
+                <span class="cov9" title="21">return ID(fmt.Sprintf("SC%s", v7Str)), nil</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package schemas
+
+import (
+        "errors"
+        "fmt"
+        "io"
+
+        "github.com/santhosh-tekuri/jsonschema/v6"
+)
+
+type RequestValidator struct {
+        header *jsonschema.Schema
+}
+
+type RequestSchema struct {
+        ID      ID
+        Headers io.Reader
+}
+
+func NewRequestValidator(definitions RequestSchema) (*RequestValidator, error) <span class="cov6" title="18">{
+        c := jsonschema.NewCompiler()
+        c.DefaultDraft(jsonschema.Draft2020)
+        c.UseLoader(&amp;nopLoader{})
+        validator := &amp;RequestValidator{}
+        if definitions.Headers != nil </span><span class="cov6" title="15">{
+                url := fmt.Sprintf("https://local-server/config-api/request-schemas/%s/files/request-headers.json", definitions.ID)
+                headerSchema, err := parse(c, url, definitions.Headers)
+                if err != nil </span><span class="cov5" title="9">{
+                        return nil, err
+                }</span>
+                <span class="cov4" title="6">validator.header = headerSchema</span>
+        }
+
+        <span class="cov5" title="9">return validator, nil</span>
+}
+
+func parse(c *jsonschema.Compiler, url string, r io.Reader) (*jsonschema.Schema, error) <span class="cov6" title="15">{
+        schema, readErr := jsonschema.UnmarshalJSON(r)
+        if readErr != nil </span><span class="cov3" title="3">{
+                return nil, readErr
+        }</span>
+
+        <span class="cov5" title="12">_ = c.AddResource(url, schema)
+        compiledSchema, compileErr := c.Compile(url)
+        if compileErr != nil </span><span class="cov4" title="6">{
+                return nil, compileErr
+        }</span>
+        <span class="cov4" title="6">return compiledSchema, nil</span>
+}
+
+func (v *RequestValidator) ValidateHeaders(headers map[string][]string) error <span class="cov5" title="9">{
+        if v.header != nil </span><span class="cov4" title="6">{
+                headersAny := make(map[string]any, len(headers))
+                for mapKey, mapVal := range headers </span><span class="cov10" title="102">{
+                        valSlice := make([]any, len(mapVal))
+                        for index, valArray := range mapVal </span><span class="cov10" title="102">{
+                                valSlice[index] = valArray
+                        }</span>
+                        <span class="cov10" title="102">headersAny[mapKey] = valSlice</span>
+                }
+                <span class="cov4" title="6">validationErr := v.header.Validate(headersAny)
+                if validationErr != nil </span><span class="cov3" title="3">{
+                        return validationErr
+                }</span>
+        }
+        <span class="cov4" title="6">return nil</span>
+}
+
+type nopLoader struct {
+}
+
+func (l *nopLoader) Load(_ string) (any, error) <span class="cov3" title="3">{
+        return nil, errors.New("do not support loading schemas from remote sources")
+}</span>
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package servicelevels
+
+import (
+        "maps"
+        "slices"
+        "unsafe"
+)
+
+type bucketIndex int
+
+type splitCounter struct {
+        latency float64
+        counter int64
+}
+type bucketCounter struct {
+        key     bucketIndex
+        counter int64
+        splits  []splitCounter
+}
+type bucketedCounters struct {
+        buckets map[bucketIndex]*bucketCounter
+}
+
+func (c *bucketedCounters) Add(key bucketIndex, latency float64) <span class="cov10" title="64641045">{
+        bucket, found := c.buckets[key]
+        if !found </span><span class="cov7" title="496884">{
+                bucket = &amp;bucketCounter{
+                        key: key,
+                }
+                c.buckets[key] = bucket
+        }</span>
+        <span class="cov10" title="64641045">bucket.Inc(latency)</span>
+}
+
+func (c *bucketedCounters) SizeInBytes() int <span class="cov2" title="12">{
+        sizeOfBuckets := len(c.buckets)
+        sizeOfBucket := int(unsafe.Sizeof(&amp;bucketCounter{}))
+
+        k := bucketIndex(0)
+        sizeOfKey := int(unsafe.Sizeof(&amp;k))
+
+        return (sizeOfBucket * sizeOfKey) +
+                (sizeOfBucket * sizeOfBuckets)
+}</span>
+
+func (c *bucketedCounters) Sum() int64 <span class="cov3" title="336">{
+        sum := int64(0)
+        for _, bucket := range c.buckets </span><span class="cov4" title="1794">{
+                sum += bucket.Sum()
+        }</span>
+        <span class="cov3" title="336">return sum</span>
+}
+
+func (c *bucketedCounters) CreateSplit(key bucketIndex, splits []float64) <span class="cov8" title="1209435">{
+        splitCounters := make([]splitCounter, len(splits))
+        for i, latencyForKey := range splits </span><span class="cov8" title="1809471">{
+                splitCounters[i] = splitCounter{
+                        latency: latencyForKey,
+                        counter: 0,
+                }
+        }</span>
+        <span class="cov8" title="1209435">c.buckets[key] = &amp;bucketCounter{
+                key:     key,
+                counter: 0,
+                splits:  splitCounters,
+        }</span>
+}
+
+func (c *bucketedCounters) GetCounter(index bucketIndex) *bucketCounter <span class="cov4" title="1626">{
+        return c.buckets[index]
+}</span>
+
+func (c *bucketedCounters) GetSortedIndexes() []bucketIndex <span class="cov3" title="57">{
+        return slices.SortedFunc(maps.Keys(c.buckets), func(index bucketIndex, index2 bucketIndex) int </span><span class="cov5" title="7533">{
+                return int(index) - int(index2)
+        }</span>)
+}
+
+func newBucketedCounters() *bucketedCounters <span class="cov7" title="618855">{
+        return &amp;bucketedCounters{
+                buckets: make(map[bucketIndex]*bucketCounter),
+        }
+}</span>
+
+func (b *bucketCounter) Inc(latency float64) <span class="cov10" title="64641045">{
+        for i, split := range b.splits </span><span class="cov7" title="1104012">{
+                if latency &lt;= split.latency </span><span class="cov7" title="620781">{
+                        b.splits[i].counter++
+                        return
+                }</span>
+        }
+        <span class="cov9" title="64020264">b.counter++</span>
+}
+
+func (b *bucketCounter) Sum() int64 <span class="cov5" title="3189">{
+        sum := b.counter
+        for _, split := range b.splits </span><span class="cov3" title="195">{
+                sum += split.counter
+        }</span>
+        <span class="cov5" title="3189">return sum</span>
+}
+
+func (b *bucketCounter) Split(toDistribute int64) *float64 <span class="cov3" title="57">{
+        added := int64(0)
+        for _, split := range b.splits </span><span class="cov2" title="36">{
+                added += split.counter
+                if added &gt;= toDistribute </span><span class="cov2" title="27">{
+                        return &amp;split.latency
+                }</span>
+        }
+        <span class="cov2" title="30">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package servicelevels
+
+import (
+        "net/url"
+        "time"
+
+        hotlinehttp "hotline/http"
+)
+
+type HttpRequest struct {
+        Latency LatencyMs
+        State   string
+
+        Method string
+        URL    *url.URL
+}
+
+type HttpApiSLO struct {
+        mux *hotlinehttp.Mux[HttpRouteSLO]
+}
+
+type HttpApiSLODefinition struct {
+        Routes []HttpRouteSLODefinition
+}
+
+func (d *HttpApiSLODefinition) Upsert(definition HttpRouteSLODefinition) <span class="cov4" title="39">{
+        for i, route := range d.Routes </span><span class="cov3" title="15">{
+                if route.Route == definition.Route </span><span class="cov2" title="3">{
+                        d.Routes[i] = definition
+                        return
+                }</span>
+        }
+        <span class="cov4" title="36">d.Routes = append(d.Routes, definition)</span>
+}
+
+func (d *HttpApiSLODefinition) DeleteRouteByKey(key string) (hotlinehttp.Route, bool) <span class="cov2" title="6">{
+        for i, route := range d.Routes </span><span class="cov2" title="6">{
+                if route.Route.ID() == key </span><span class="cov2" title="3">{
+                        d.Routes = append(d.Routes[:i], d.Routes[i+1:]...)
+                        return route.Route, true
+                }</span>
+        }
+        <span class="cov2" title="3">return hotlinehttp.Route{}, false</span>
+}
+
+type HttpRouteSLODefinition struct {
+        Route   hotlinehttp.Route
+        Latency HttpLatencySLODefinition
+        Status  HttpStatusSLODefinition
+}
+type HttpLatencySLODefinition struct {
+        Percentiles    []PercentileDefinition
+        WindowDuration time.Duration
+}
+
+type HttpStatusSLODefinition struct {
+        Expected        []string
+        BreachThreshold Percentile
+        WindowDuration  time.Duration
+}
+
+func NewHttpApiSLO(definition HttpApiSLODefinition) *HttpApiSLO <span class="cov4" title="30">{
+        apiSlo := &amp;HttpApiSLO{
+                mux: &amp;hotlinehttp.Mux[HttpRouteSLO]{},
+        }
+        for _, routeDefinition := range definition.Routes </span><span class="cov4" title="39">{
+                apiSlo.UpsertRoute(routeDefinition)
+        }</span>
+        <span class="cov4" title="30">return apiSlo</span>
+}
+
+func (s *HttpApiSLO) AddRequest(now time.Time, req *HttpRequest) <span class="cov10" title="6078">{
+        locator := hotlinehttp.RequestLocator{
+                Method: req.Method,
+                Path:   req.URL.Path,
+                Host:   req.URL.Hostname(),
+                Port:   80,
+        }
+
+        handler := s.mux.LocaleHandler(locator)
+        if handler != nil </span><span class="cov10" title="6078">{
+                handler.AddRequest(now, req)
+        }</span>
+}
+
+func (s *HttpApiSLO) Check(now time.Time) []SLOCheck <span class="cov4" title="24">{
+        var checks []SLOCheck
+        for _, slo := range s.mux.Handlers() </span><span class="cov4" title="33">{
+                check := slo.Check(now)
+                checks = append(checks, check...)
+        }</span>
+
+        <span class="cov4" title="24">return checks</span>
+}
+
+func (s *HttpApiSLO) UpsertRoute(routeDefinition HttpRouteSLODefinition) <span class="cov4" title="42">{
+        slo := NewHttpPathSLO(routeDefinition)
+        s.mux.Upsert(slo.route, slo)
+}</span>
+
+func (s *HttpApiSLO) DeleteRoute(route hotlinehttp.Route) <span class="cov2" title="3">{
+        s.mux.Delete(route)
+}</span>
+
+var httpRangeBreakdown = NewHttpStateRangeBreakdown()
+
+type HttpRouteSLO struct {
+        route      hotlinehttp.Route
+        stateSLO   *StateSLO
+        latencySLO *LatencySLO
+        expected   map[string]bool
+}
+
+func NewHttpPathSLO(slo HttpRouteSLODefinition) *HttpRouteSLO <span class="cov4" title="42">{
+        tags := map[string]string{
+                "http_route": slo.Route.ID(),
+        }
+        expected := make(map[string]bool)
+        for _, status := range slo.Status.Expected </span><span class="cov5" title="84">{
+                expected[status] = true
+        }</span>
+
+        <span class="cov4" title="42">return &amp;HttpRouteSLO{
+                route: slo.Route,
+                stateSLO: NewStateSLO(
+                        slo.Status.Expected,
+                        httpRangeBreakdown.GetRanges(),
+                        slo.Status.BreachThreshold,
+                        slo.Status.WindowDuration,
+                        "http_route_status",
+                        tags,
+                ),
+                latencySLO: NewLatencySLO(
+                        slo.Latency.Percentiles,
+                        slo.Latency.WindowDuration,
+                        "http_route_latency",
+                        tags,
+                ),
+                expected: expected,
+        }</span>
+}
+
+func (s *HttpRouteSLO) AddRequest(now time.Time, req *HttpRequest) <span class="cov10" title="6078">{
+        s.latencySLO.AddLatency(now, req.Latency)
+
+        _, isExpected := s.expected[req.State]
+        if isExpected </span><span class="cov9" title="6069">{
+                s.stateSLO.AddState(now, req.State)
+                return
+        }</span>
+
+        <span class="cov3" title="9">httpRange := httpRangeBreakdown.GetRange(req.State)
+        if httpRange != nil </span><span class="cov2" title="6">{
+                s.stateSLO.AddState(now, *httpRange)
+                return
+        }</span>
+
+        <span class="cov2" title="3">s.stateSLO.AddState(now, "unknown")</span>
+}
+
+func (s *HttpRouteSLO) Check(now time.Time) []SLOCheck <span class="cov4" title="33">{
+        latencyCheck := s.latencySLO.Check(now)
+        stateCheck := s.stateSLO.Check(now)
+
+        checks := make([]SLOCheck, len(latencyCheck)+len(stateCheck))
+        checks = checks[:0]
+        checks = append(checks, latencyCheck...)
+        checks = append(checks, stateCheck...)
+
+        return checks
+}</span>
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package servicelevels
+
+const httpRange1xx = "1xx"
+const httpRange2xx = "2xx"
+const httpRange3xx = "3xx"
+const httpRange4xx = "4xx"
+const httpRange5xx = "5xx"
+
+const httpRangeUnknown = "unknown"
+
+var httpRanges = []string{
+        httpRange1xx,
+        httpRange2xx,
+        httpRange3xx,
+        httpRange4xx,
+        httpRange5xx,
+        httpRangeUnknown,
+}
+
+type HttpStateRangeBreakdown struct {
+        states map[string]string
+}
+
+func NewHttpStateRangeBreakdown() *HttpStateRangeBreakdown <span class="cov7" title="15">{
+        return &amp;HttpStateRangeBreakdown{
+                map[string]string{
+                        "100": httpRange1xx,
+                        "101": httpRange1xx,
+                        "102": httpRange1xx,
+                        "103": httpRange1xx,
+
+                        "200": httpRange2xx,
+                        "201": httpRange2xx,
+                        "202": httpRange2xx,
+                        "203": httpRange2xx,
+                        "204": httpRange2xx,
+                        "205": httpRange2xx,
+                        "206": httpRange2xx,
+                        "207": httpRange2xx,
+                        "208": httpRange2xx,
+                        "226": httpRange2xx,
+
+                        "300": httpRange3xx,
+                        "301": httpRange3xx,
+                        "302": httpRange3xx,
+                        "303": httpRange3xx,
+                        "304": httpRange3xx,
+                        "305": httpRange3xx,
+                        "306": httpRange3xx,
+                        "307": httpRange3xx,
+                        "308": httpRange3xx,
+
+                        "400": httpRange4xx,
+                        "401": httpRange4xx,
+                        "402": httpRange4xx,
+                        "403": httpRange4xx,
+                        "404": httpRange4xx,
+                        "405": httpRange4xx,
+                        "406": httpRange4xx,
+                        "407": httpRange4xx,
+                        "408": httpRange4xx,
+                        "409": httpRange4xx,
+                        "410": httpRange4xx,
+                        "411": httpRange4xx,
+                        "412": httpRange4xx,
+                        "413": httpRange4xx,
+                        "414": httpRange4xx,
+                        "415": httpRange4xx,
+                        "416": httpRange4xx,
+                        "417": httpRange4xx,
+                        "418": httpRange4xx,
+                        "421": httpRange4xx,
+                        "422": httpRange4xx,
+                        "423": httpRange4xx,
+                        "424": httpRange4xx,
+                        "425": httpRange4xx,
+                        "426": httpRange4xx,
+                        "428": httpRange4xx,
+                        "429": httpRange4xx,
+                        "431": httpRange4xx,
+                        "451": httpRange4xx,
+
+                        "500": httpRange5xx,
+                        "501": httpRange5xx,
+                        "502": httpRange5xx,
+                        "503": httpRange5xx,
+                        "504": httpRange5xx,
+                        "505": httpRange5xx,
+                        "506": httpRange5xx,
+                        "507": httpRange5xx,
+                        "508": httpRange5xx,
+                        "510": httpRange5xx,
+                        "511": httpRange5xx,
+                },
+        }
+}</span>
+
+func (b *HttpStateRangeBreakdown) GetRanges() []string <span class="cov10" title="42">{
+        return httpRanges
+}</span>
+
+func (b *HttpStateRangeBreakdown) GetRange(state string) *string <span class="cov6" title="9">{
+        httpRange, found := b.states[state]
+        if !found </span><span class="cov3" title="3">{
+                return nil
+        }</span>
+        <span class="cov5" title="6">return &amp;httpRange</span>
+}
+</pre>
+		
+		<pre class="file" id="file21" style="display: none">package servicelevels
+
+import (
+        "math"
+        "slices"
+        "unsafe"
+)
+
+type LatencyHistogram struct {
+        buckets     *bucketedCounters
+        layout      *exponentialBucketLayout
+        splitLength int
+}
+
+func NewLatencyHistogram(splitLatencies []float64) *LatencyHistogram <span class="cov7" title="609423">{
+        h := &amp;LatencyHistogram{
+                buckets:     newBucketedCounters(),
+                layout:      newExponentialLayout(),
+                splitLength: len(splitLatencies),
+        }
+        slices.Sort(splitLatencies)
+        latenciesByKey := make(map[bucketIndex][]float64)
+        for _, splitLatency := range splitLatencies </span><span class="cov8" title="1809471">{
+                key := h.layout.key(splitLatency)
+                latenciesForKey, found := latenciesByKey[key]
+                if !found </span><span class="cov8" title="1209435">{
+                        latenciesForKey = []float64{splitLatency}
+                }</span> else<span class="cov7" title="600036"> {
+                        latenciesForKey = append(latenciesForKey, splitLatency)
+                }</span>
+                <span class="cov8" title="1809471">latenciesByKey[key] = latenciesForKey</span>
+        }
+
+        <span class="cov7" title="609423">for key, latenciesForKey := range latenciesByKey </span><span class="cov8" title="1209435">{
+                h.buckets.CreateSplit(key, latenciesForKey)
+        }</span>
+        <span class="cov7" title="609423">return h</span>
+}
+
+type Bucket struct {
+        From float64
+        To   float64
+}
+
+func (h *LatencyHistogram) ComputePercentile(percentile float64) (Bucket, int64) <span class="cov3" title="81">{
+        count := h.buckets.Sum()
+        if count &lt;= 2 </span><span class="cov2" title="24">{
+                return Bucket{}, count
+        }</span>
+
+        <span class="cov3" title="57">pThreshold := int64(math.Ceil(float64(count) * percentile))
+        index, toDistributeInsideBucket := h.findFirstBucketOverThreshold(pThreshold)
+
+        bucket := h.buckets.GetCounter(index)
+        split := bucket.Split(toDistributeInsideBucket)
+        var to float64
+        if split == nil </span><span class="cov2" title="30">{
+                to = h.layout.bucketTo(index)
+        }</span> else<span class="cov2" title="27"> {
+                to = *split
+        }</span>
+        <span class="cov3" title="57">return Bucket{
+                        From: h.layout.bucketFrom(index),
+                        To:   to,
+                },
+                count</span>
+}
+
+func (h *LatencyHistogram) findFirstBucketOverThreshold(threshold int64) (bucketIndex, int64) <span class="cov3" title="57">{
+        entries := int64(0)
+        sortedKeys := h.buckets.GetSortedIndexes()
+        firstBucketIndexOverThreshold := sortedKeys[len(sortedKeys)-1]
+        toDistributeInsideBucket := int64(0)
+        if len(sortedKeys) == 1 </span><span class="cov1" title="3">{
+                return firstBucketIndexOverThreshold, toDistributeInsideBucket
+        }</span>
+
+        <span class="cov2" title="54">for _, sortedKey := range sortedKeys </span><span class="cov4" title="1314">{
+                bucket := h.buckets.GetCounter(sortedKey)
+                bucketSum := bucket.Sum()
+                if entries+bucketSum &gt;= threshold </span><span class="cov2" title="54">{
+                        firstBucketIndexOverThreshold = sortedKey
+                        toDistributeInsideBucket = threshold - entries
+                        break</span>
+                } else<span class="cov4" title="1260"> {
+                        entries += bucketSum
+                }</span>
+        }
+        <span class="cov2" title="54">return firstBucketIndexOverThreshold, toDistributeInsideBucket</span>
+}
+
+func (h *LatencyHistogram) Add(latency float64) <span class="cov9" title="64264050">{
+        key := h.layout.key(latency)
+        h.buckets.Add(key, latency)
+}</span>
+
+func (h *LatencyHistogram) SizeInBytes() int <span class="cov1" title="6">{
+        sizeOfSplit := int(unsafe.Sizeof(&amp;splitCounter{}))
+        h.buckets.SizeInBytes()
+        return h.buckets.SizeInBytes() +
+                (h.splitLength * sizeOfSplit)
+}</span>
+
+type exponentialBucketLayout struct {
+        growthFactor        float64
+        growthDivisor       float64
+        zeroBucketThreshold float64
+}
+
+func newExponentialLayout() *exponentialBucketLayout <span class="cov7" title="609423">{
+        growthFactor := 1.15
+        return &amp;exponentialBucketLayout{
+                growthFactor:        growthFactor,
+                growthDivisor:       math.Log(growthFactor),
+                zeroBucketThreshold: 1.0,
+        }
+}</span>
+
+func (l *exponentialBucketLayout) key(latency float64) bucketIndex <span class="cov10" title="66073521">{
+        if latency &lt; l.zeroBucketThreshold </span><span class="cov4" title="873">{
+                return bucketIndex(0)
+        }</span>
+        <span class="cov9" title="66072648">return bucketIndex(math.Floor(math.Log(latency) / l.growthDivisor))</span>
+}
+
+func (l *exponentialBucketLayout) bucketFrom(index bucketIndex) float64 <span class="cov3" title="57">{
+        if index == 0 </span><span class="cov1" title="3">{
+                return 0
+        }</span>
+        <span class="cov2" title="54">return math.Pow(l.growthFactor, float64(index))</span>
+}
+
+func (l *exponentialBucketLayout) bucketTo(index bucketIndex) float64 <span class="cov2" title="30">{
+        if index == 0 </span><span class="cov1" title="3">{
+                return 1
+        }</span>
+        <span class="cov2" title="27">return math.Pow(l.growthFactor, float64(index+1))</span>
+}
+</pre>
+		
+		<pre class="file" id="file22" style="display: none">package servicelevels
+
+import (
+        "time"
+)
+
+type LatencySLO struct {
+        window      *SlidingWindow[float64]
+        percentiles []PercentileDefinition
+        namespace   string
+        tags        map[string]string
+}
+
+type PercentileDefinition struct {
+        Percentile Percentile
+        Threshold  LatencyMs
+        Name       string
+}
+
+func NewLatencySLO(percentiles []PercentileDefinition, windowDuration time.Duration, namespace string, tags map[string]string) *LatencySLO <span class="cov3" title="63">{
+        var splitLatencies []float64
+        for i := range percentiles </span><span class="cov3" title="75">{
+                splitLatencies = append(splitLatencies, float64(percentiles[i].Threshold))
+        }</span>
+        <span class="cov3" title="63">window := NewSlidingWindow(func() Accumulator[float64] </span><span class="cov10" title="609390">{
+                return NewLatencyHistogram(splitLatencies)
+        }</span>, windowDuration, 10*time.Second)
+
+        <span class="cov3" title="63">return &amp;LatencySLO{
+                percentiles: percentiles,
+                window:      window,
+                namespace:   namespace,
+                tags:        tags,
+        }</span>
+}
+
+func (s *LatencySLO) Check(now time.Time) []SLOCheck <span class="cov3" title="54">{
+        activeWindow := s.window.GetActiveWindow(now)
+        if activeWindow == nil </span><span class="cov2" title="18">{
+                return nil
+        }</span>
+
+        <span class="cov3" title="36">histogram := activeWindow.Accumulator.(*LatencyHistogram)
+        metrics := make([]SLOCheck, len(s.percentiles))
+        for i, definition := range s.percentiles </span><span class="cov3" title="48">{
+                bucket, eventsCount := histogram.ComputePercentile(definition.Percentile.Normalized())
+                metric := bucket.To
+
+                var breach *SLOBreach
+                if !(metric &lt; float64(definition.Threshold)) </span><span class="cov3" title="21">{
+                        breach = &amp;SLOBreach{
+                                ThresholdValue: float64(definition.Threshold),
+                                ThresholdUnit:  "ms",
+                                Operation:      OperationL,
+                                WindowDuration: s.window.Size,
+                        }
+                }</span>
+                <span class="cov3" title="48">metrics[i] = SLOCheck{
+                        Namespace: s.namespace,
+                        Metric: Metric{
+                                Name:        definition.Name,
+                                Value:       metric,
+                                Unit:        "ms",
+                                EventsCount: eventsCount,
+                        },
+                        Tags:   s.tags,
+                        Breach: breach,
+                }</span>
+        }
+        <span class="cov3" title="36">return metrics</span>
+}
+
+func (s *LatencySLO) AddLatency(now time.Time, latency LatencyMs) <span class="cov9" title="609120">{
+        s.window.AddValue(now, float64(latency))
+}</span>
+</pre>
+		
+		<pre class="file" id="file23" style="display: none">package servicelevels
+
+import "time"
+
+type Window[T any] struct {
+        StartTime   time.Time
+        EndTime     time.Time
+        Accumulator Accumulator[T]
+}
+
+func (w *Window[T]) IsActive(now time.Time) bool <span class="cov9" title="4640544">{
+        nowSec := now.Unix()
+        startSec := w.StartTime.Unix()
+        endSec := w.EndTime.Unix()
+
+        return nowSec &gt;= startSec &amp;&amp; nowSec &lt; endSec
+}</span>
+
+func (w *Window[T]) IsActiveGracePeriod(now time.Time, gracePeriod time.Duration) bool <span class="cov5" title="1285">{
+        graceEnd := w.EndTime
+        graceStart := w.EndTime.Add(-gracePeriod)
+
+        nowSec := now.Unix()
+        graceStartSec := graceStart.Unix()
+        graceEndSec := graceEnd.Unix()
+
+        return nowSec &gt;= graceStartSec &amp;&amp; nowSec &lt; graceEndSec
+}</span>
+
+type Accumulator[T any] interface {
+        Add(value T)
+}
+
+type SlidingWindow[T any] struct {
+        Size        time.Duration
+        GracePeriod time.Duration
+        windows     map[int64]*Window[T]
+        createAcc   func() Accumulator[T]
+}
+
+func NewSlidingWindow[T any](createAcc func() Accumulator[T], size time.Duration, gracePeriod time.Duration) *SlidingWindow[T] <span class="cov3" title="159">{
+        return &amp;SlidingWindow[T]{
+                Size:        size,
+                GracePeriod: gracePeriod,
+                createAcc:   createAcc,
+                windows:     make(map[int64]*Window[T]),
+        }
+}</span>
+
+func (w *SlidingWindow[T]) GetActiveWindow(now time.Time) *Window[T] <span class="cov4" title="177">{
+        if len(w.windows) == 0 </span><span class="cov3" title="39">{
+                return nil
+        }</span>
+        <span class="cov3" title="138">w.pruneObsoleteWindows(now)
+        for _, window := range w.windows </span><span class="cov5" title="1285">{
+                if window.IsActiveGracePeriod(now, w.GracePeriod) </span><span class="cov3" title="129">{
+                        return window
+                }</span>
+        }
+        <span class="cov2" title="9">return nil</span>
+}
+
+func (w *SlidingWindow[T]) pruneObsoleteWindows(now time.Time) <span class="cov8" title="615468">{
+        for key, window := range w.windows </span><span class="cov9" title="4640544">{
+                if !window.IsActive(now) </span><span class="cov8" title="615642">{
+                        delete(w.windows, key)
+                }</span>
+        }
+}
+
+func (w *SlidingWindow[T]) AddValue(now time.Time, value T) <span class="cov8" title="615330">{
+        w.pruneObsoleteWindows(now)
+
+        windowStart := now.Truncate(w.GracePeriod)
+        for offset := time.Duration(0); offset &lt;= w.Size; offset += w.GracePeriod </span><span class="cov10" title="4641030">{
+                startTime := windowStart.Add(-offset)
+                endTime := startTime.Add(w.Size)
+
+                key := startTime.Unix()
+                _, found := w.windows[key]
+                if !found </span><span class="cov8" title="619005">{
+                        w.windows[key] = &amp;Window[T]{
+                                StartTime:   startTime,
+                                EndTime:     endTime,
+                                Accumulator: w.createAcc(),
+                        }
+                }</span>
+        }
+
+        <span class="cov8" title="615330">for key := range w.windows </span><span class="cov10" title="4641030">{
+                w.windows[key].Accumulator.Add(value)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file24" style="display: none">package servicelevels
+
+import (
+        "context"
+        "hotline/concurrency"
+        "hotline/http"
+        "hotline/integrations"
+        "time"
+)
+
+type SLODefinitionRepository interface {
+        GetConfig(ctx context.Context, id integrations.ID) *HttpApiSLODefinition
+}
+
+type ChecksReporter interface {
+        ReportChecks(ctx context.Context, report *CheckReport)
+}
+
+type SLOPipeline struct {
+        fanOut *concurrency.FanOut[concurrency.ScopedAction[IntegrationsScope], IntegrationsScope]
+}
+
+func NewSLOPipeline(scopes *concurrency.Scopes[IntegrationsScope]) *SLOPipeline <span class="cov3" title="15">{
+        p := &amp;SLOPipeline{
+                fanOut: concurrency.NewActionFanOut(scopes),
+        }
+        return p
+}</span>
+
+func (p *SLOPipeline) IngestHttpRequest(m *IngestRequestsMessage) <span class="cov9" title="9060">{
+        p.fanOut.Send(m.GetMessageID(), m)
+}</span>
+
+func (p *SLOPipeline) Check(m *CheckMessage) <span class="cov3" title="15">{
+        p.fanOut.Broadcast(m)
+}</span>
+
+func (p *SLOPipeline) ModifyRoute(m *ModifyRouteMessage) <span class="cov8" title="3021">{
+        p.fanOut.Send(m.GetMessageID(), m)
+}</span>
+
+type Check struct {
+        SLO           []SLOCheck
+        IntegrationID integrations.ID
+}
+
+type CheckReport struct {
+        Now    time.Time
+        Checks []Check
+}
+
+type IntegrationsScope struct {
+        Integrations     map[integrations.ID]*HttpApiSLO
+        LastObservedTime time.Time
+
+        sloRepository SLODefinitionRepository
+        checkReporter ChecksReporter
+}
+
+func (scope *IntegrationsScope) AdvanceTime(now time.Time) <span class="cov10" title="12201">{
+        if now.After(scope.LastObservedTime) </span><span class="cov6" title="192">{
+                scope.LastObservedTime = now
+        }</span>
+}
+
+func NewEmptyIntegrationsScope(sloRepository SLODefinitionRepository, checkReporter ChecksReporter) *IntegrationsScope <span class="cov5" title="120">{
+        return &amp;IntegrationsScope{
+                Integrations:     make(map[integrations.ID]*HttpApiSLO),
+                LastObservedTime: time.Time{},
+
+                sloRepository: sloRepository,
+                checkReporter: checkReporter,
+        }
+}</span>
+
+type CheckMessage struct {
+        Now time.Time
+}
+
+func (message *CheckMessage) Execute(ctx context.Context, scope *IntegrationsScope) <span class="cov5" title="120">{
+        scope.AdvanceTime(message.Now)
+
+        var checks []Check
+        for id, integration := range scope.Integrations </span><span class="cov3" title="9">{
+                metrics := integration.Check(scope.LastObservedTime)
+                checks = append(checks, Check{
+                        SLO:           metrics,
+                        IntegrationID: id,
+                })
+        }</span>
+
+        <span class="cov5" title="120">scope.checkReporter.ReportChecks(ctx, &amp;CheckReport{
+                Now:    scope.LastObservedTime,
+                Checks: checks,
+        })</span>
+}
+
+type IngestRequestsMessage struct {
+        ID  integrations.ID
+        Now time.Time
+
+        Reqs []*HttpRequest
+}
+
+func (message *IngestRequestsMessage) GetMessageID() []byte <span class="cov9" title="9060">{
+        return []byte(message.ID)
+}</span>
+
+func (message *IngestRequestsMessage) Execute(ctx context.Context, scope *IntegrationsScope) <span class="cov9" title="9060">{
+        scope.AdvanceTime(message.Now)
+
+        slo, found := scope.Integrations[message.ID]
+        if !found </span><span class="cov8" title="3012">{
+                config := scope.sloRepository.GetConfig(ctx, message.ID)
+                if config == nil </span><span class="cov8" title="3000">{
+                        return
+                }</span>
+                <span class="cov3" title="12">slo = NewHttpApiSLO(*config)
+                scope.Integrations[message.ID] = slo</span>
+        }
+        <span class="cov9" title="6060">for _, req := range message.Reqs </span><span class="cov9" title="6060">{
+                slo.AddRequest(scope.LastObservedTime, req)
+        }</span>
+}
+
+type ModifyRouteMessage struct {
+        ID  integrations.ID
+        Now time.Time
+
+        Route http.Route
+}
+
+func (message *ModifyRouteMessage) Execute(ctx context.Context, scope *IntegrationsScope) <span class="cov8" title="3021">{
+        scope.AdvanceTime(message.Now)
+
+        slo, found := scope.Integrations[message.ID]
+        if !found </span><span class="cov8" title="3012">{
+                return
+        }</span>
+
+        <span class="cov3" title="9">config := scope.sloRepository.GetConfig(ctx, message.ID)
+        if config == nil </span><span class="cov2" title="3">{
+                delete(scope.Integrations, message.ID)
+                return
+        }</span>
+
+        <span class="cov2" title="6">var foundRouteConfig = false
+        var routeConfig HttpRouteSLODefinition
+        for _, slosConfig := range config.Routes </span><span class="cov2" title="3">{
+                if slosConfig.Route == message.Route </span><span class="cov2" title="3">{
+                        foundRouteConfig = true
+                        routeConfig = slosConfig
+                        break</span>
+                }
+        }
+        <span class="cov2" title="6">if foundRouteConfig </span><span class="cov2" title="3">{
+                slo.UpsertRoute(routeConfig)
+        }</span> else<span class="cov2" title="3"> {
+                slo.DeleteRoute(message.Route)
+        }</span>
+}
+
+func (message *ModifyRouteMessage) GetMessageID() []byte <span class="cov8" title="3021">{
+        return []byte(message.ID)
+}</span>
+</pre>
+		
+		<pre class="file" id="file25" style="display: none">package servicelevels
+
+import (
+        "math"
+        "strings"
+        "time"
+)
+
+type StateSLO struct {
+        window                    *SlidingWindow[string]
+        expectedStates            []string
+        expectedStatesMap         map[string]int
+        unexpectedStates          []string
+        unexpectedStatesMap       map[string]int
+        breachThreshold           float64
+        unexpectedBreachThreshold float64
+        namespace                 string
+        tags                      map[string]string
+}
+
+const unexpectedStateName = "unexpected"
+const expectedStateName = "expected"
+
+func NewStateSLO(
+        expectedStates []string,
+        unexpectedStates []string,
+        breachThreshold Percentile,
+        windowDuration time.Duration,
+        namespace string,
+        tags map[string]string) *StateSLO <span class="cov5" title="72">{
+        expectedStates = uniqueSlice(filterOutUnknownTag(expectedStates))
+        unexpectedStates = uniqueSlice(filterOutUnknownTag(unexpectedStates))
+        unexpectedStates = append(unexpectedStates, unexpectedStateName)
+
+        statesMap := make(map[string]int, len(expectedStates))
+        for i, state := range expectedStates </span><span class="cov5" title="135">{
+                statesMap[state] = i
+        }</span>
+        <span class="cov5" title="72">unexpectedStatesMap := make(map[string]int, len(unexpectedStates))
+        for i, state := range unexpectedStates </span><span class="cov6" title="330">{
+                unexpectedStatesMap[state] = i
+        }</span>
+
+        <span class="cov5" title="72">stateNames := append([]string{}, expectedStates...)
+        stateNames = append(stateNames, unexpectedStates...)
+        window := NewSlidingWindow(func() Accumulator[string] </span><span class="cov10" title="9420">{
+                return NewTagsHistogram(stateNames)
+        }</span>, windowDuration, 1*time.Minute)
+
+        <span class="cov5" title="72">expectedBreachThreshold := roundTo(breachThreshold.AsPercent(), 5)
+        unexpectedBreachThreshold := roundTo(100.0-expectedBreachThreshold, 5)
+        return &amp;StateSLO{
+                window:                    window,
+                expectedStates:            expectedStates,
+                expectedStatesMap:         statesMap,
+                unexpectedStates:          unexpectedStates,
+                unexpectedStatesMap:       unexpectedStatesMap,
+                breachThreshold:           expectedBreachThreshold,
+                unexpectedBreachThreshold: unexpectedBreachThreshold,
+                namespace:                 namespace,
+                tags:                      tags,
+        }</span>
+}
+
+func filterOutUnknownTag(states []string) []string <span class="cov5" title="144">{
+        filteredStates := make([]string, len(states))
+        filteredStates = filteredStates[:0]
+        for _, state := range states </span><span class="cov6" title="408">{
+                if !strings.EqualFold(state, unexpectedStateName) </span><span class="cov6" title="399">{
+                        filteredStates = append(filteredStates, state)
+                }</span>
+        }
+        <span class="cov5" title="144">return filteredStates</span>
+}
+
+func (s *StateSLO) AddState(now time.Time, state string) <span class="cov9" title="6180">{
+        _, found := s.expectedStatesMap[state]
+        if !found </span><span class="cov4" title="39">{
+                _, found = s.unexpectedStatesMap[state]
+                if !found </span><span class="cov4" title="24">{
+                        state = unexpectedStateName
+                }</span>
+        }
+        <span class="cov9" title="6180">s.window.AddValue(now, state)</span>
+}
+
+func (s *StateSLO) Check(now time.Time) []SLOCheck <span class="cov5" title="63">{
+        activeWindow := s.window.GetActiveWindow(now)
+        if activeWindow == nil </span><span class="cov3" title="18">{
+                return nil
+        }</span>
+        <span class="cov4" title="45">histogram := activeWindow.Accumulator.(*TagHistogram)
+
+        expectedBreach, expectedMetric, expectedEventsCount, expectedBreakdown := s.checkExpectedBreach(histogram)
+        unexpectedBreach, unexpectedMetric, unexpectedEventsCount, unexpectedBreakdown := s.checkUnexpectedBreach(histogram)
+
+        checks := make([]SLOCheck, 2)
+        checks = checks[:0]
+        if len(expectedBreakdown) &gt; 0 </span><span class="cov4" title="36">{
+                checks = append(checks, SLOCheck{
+                        Namespace: s.namespace,
+                        Metric: Metric{
+                                Name:        expectedStateName,
+                                Value:       expectedMetric,
+                                Unit:        "%",
+                                EventsCount: expectedEventsCount,
+                        },
+                        Breakdown: expectedBreakdown,
+                        Breach:    expectedBreach,
+                        Tags:      s.tags,
+                })
+        }</span>
+
+        <span class="cov4" title="45">if unexpectedBreach != nil </span><span class="cov4" title="24">{
+                checks = append(checks, SLOCheck{
+                        Namespace: s.namespace,
+                        Metric: Metric{
+                                Name:        unexpectedStateName,
+                                Value:       unexpectedMetric,
+                                Unit:        "%",
+                                EventsCount: unexpectedEventsCount,
+                        },
+                        Breakdown: unexpectedBreakdown,
+                        Breach:    unexpectedBreach,
+                        Tags:      s.tags,
+                })
+        }</span>
+
+        <span class="cov4" title="45">return checks</span>
+
+}
+
+func (s *StateSLO) checkUnexpectedBreach(histogram *TagHistogram) (*SLOBreach, float64, int64, []Metric) <span class="cov4" title="45">{
+        breakDown := make([]Metric, len(s.unexpectedStatesMap))
+        breakDown = breakDown[:0]
+        unexpectedSum := float64(0)
+        eventsSum := int64(0)
+
+        for _, state := range s.unexpectedStates </span><span class="cov5" title="159">{
+                metric, count := histogram.ComputePercentile(state)
+                eventsSum += count
+                if metric != nil </span><span class="cov4" title="30">{
+                        breakDown = append(breakDown, Metric{
+                                Name:        state,
+                                Value:       *metric,
+                                Unit:        "%",
+                                EventsCount: count,
+                        })
+                        unexpectedSum += *metric
+                }</span>
+        }
+
+        <span class="cov4" title="45">var breach *SLOBreach
+        if unexpectedSum &gt; s.unexpectedBreachThreshold </span><span class="cov4" title="24">{
+                breach = &amp;SLOBreach{
+                        ThresholdValue: s.unexpectedBreachThreshold,
+                        ThresholdUnit:  "%",
+                        Operation:      OperationL,
+                        WindowDuration: s.window.Size,
+                }
+        }</span>
+
+        <span class="cov4" title="45">return breach, unexpectedSum, eventsSum, breakDown</span>
+}
+
+func (s *StateSLO) checkExpectedBreach(histogram *TagHistogram) (*SLOBreach, float64, int64, []Metric) <span class="cov4" title="45">{
+        breakDown := make([]Metric, len(s.expectedStates))
+        breakDown = breakDown[:0]
+        expectedSum := float64(0)
+        eventsSum := int64(0)
+
+        for _, state := range s.expectedStates </span><span class="cov5" title="87">{
+                metric, count := histogram.ComputePercentile(state)
+                eventsSum += count
+                if metric != nil </span><span class="cov4" title="42">{
+                        breakDown = append(breakDown, Metric{
+                                Name:        state,
+                                Value:       *metric,
+                                Unit:        "%",
+                                EventsCount: count,
+                        })
+                        expectedSum += *metric
+                }</span>
+        }
+        <span class="cov4" title="45">var breach *SLOBreach
+        sloHolds := expectedSum &gt;= s.breachThreshold
+        if !sloHolds </span><span class="cov4" title="24">{
+                breach = &amp;SLOBreach{
+                        ThresholdValue: s.breachThreshold,
+                        ThresholdUnit:  "%",
+                        Operation:      OperationGE,
+                        WindowDuration: s.window.Size,
+                }
+        }</span>
+        <span class="cov4" title="45">return breach, expectedSum, eventsSum, breakDown</span>
+}
+
+func uniqueSlice(values []string) []string <span class="cov5" title="144">{
+        uniqueValues := make(map[string]bool, len(values))
+        newArr := make([]string, len(values))
+        newArr = newArr[:0]
+        for _, elem := range values </span><span class="cov6" title="399">{
+                if !uniqueValues[elem] </span><span class="cov6" title="393">{
+                        newArr = append(newArr, elem)
+                        uniqueValues[elem] = true
+                }</span>
+        }
+        <span class="cov5" title="144">return newArr</span>
+}
+
+func roundTo(value float64, decimals uint32) float64 <span class="cov5" title="144">{
+        return math.Round(value*math.Pow(10, float64(decimals))) / math.Pow(10, float64(decimals))
+}</span>
+</pre>
+		
+		<pre class="file" id="file26" style="display: none">package servicelevels
+
+type TagHistogram struct {
+        buckets *bucketedCounters
+        layout  *tagsLayout
+}
+
+func NewTagsHistogram(tags []string) *TagHistogram <span class="cov7" title="9432">{
+        return &amp;TagHistogram{
+                buckets: newBucketedCounters(),
+                layout:  newTagsLayout(tags),
+        }
+}</span>
+
+func (h *TagHistogram) Add(tag string) <span class="cov9" title="376998">{
+        key := h.layout.key(tag)
+        if key == nil </span><span class="cov1" title="3">{
+                return
+        }</span>
+        <span class="cov9" title="376995">h.buckets.Add(*key, 1)</span>
+}
+
+func (h *TagHistogram) ComputePercentile(tag string) (*float64, int64) <span class="cov4" title="261">{
+        key := h.layout.key(tag)
+        if key == nil </span><span class="cov2" title="6">{
+                return nil, 0
+        }</span>
+        <span class="cov4" title="255">total := float64(h.buckets.Sum())
+        counter := h.buckets.GetCounter(*key)
+        if counter == nil </span><span class="cov4" title="174">{
+                return nil, 0
+        }</span>
+        <span class="cov4" title="81">sum := counter.Sum()
+        percentile := float64(sum) / total * 100.0
+        return &amp;percentile, sum</span>
+}
+
+type tagsLayout struct {
+        tags              []string
+        toIndex           map[string]*bucketIndex
+        indexedByTagOrder []bucketIndex
+}
+
+func newTagsLayout(tags []string) *tagsLayout <span class="cov7" title="9432">{
+        toIndex := make(map[string]*bucketIndex, len(tags))
+        sortedIndexes := make([]bucketIndex, len(tags))
+        for i, tag := range tags </span><span class="cov8" title="74652">{
+                index := bucketIndex(i)
+                toIndex[tag] = &amp;index
+                sortedIndexes[i] = index
+        }</span>
+        <span class="cov7" title="9432">return &amp;tagsLayout{
+                tags:              tags,
+                toIndex:           toIndex,
+                indexedByTagOrder: sortedIndexes,
+        }</span>
+}
+
+func (l *tagsLayout) key(tag string) *bucketIndex <span class="cov10" title="377259">{
+        key, found := l.toIndex[tag]
+        if !found </span><span class="cov2" title="9">{
+                return nil
+        }</span>
+        <span class="cov9" title="377250">return key</span>
+}
+</pre>
+		
+		<pre class="file" id="file27" style="display: none">package servicelevels
+
+import (
+        "errors"
+        "fmt"
+        "strconv"
+        "strings"
+        "time"
+)
+
+var P50, _ = ParsePercentile(50)
+var P70, _ = ParsePercentile(70)
+var P90, _ = ParsePercentile(90)
+var P99, _ = ParsePercentile(99)
+var P999, _ = ParsePercentile(99.9)
+
+type Percentile float64
+
+func ParsePercentile(value float64) (Percentile, error) <span class="cov9" title="180">{
+        if value &gt; 0 &amp;&amp; value &lt;= 100.0 </span><span class="cov9" title="171">{
+                return Percentile(value / 100.0), nil
+        }</span>
+        <span class="cov4" title="9">return Percentile(0), errors.New("value out of range &gt;0 and &lt;=100")</span>
+}
+
+func ParsePercentileFromValue(value string) (Percentile, error) <span class="cov5" title="12">{
+        strVal := strings.TrimSpace(strings.ReplaceAll(value, "%", ""))
+
+        floatVal, parseErr := strconv.ParseFloat(strVal, 64)
+        if parseErr != nil </span><span class="cov2" title="3">{
+                return Percentile(0), parseErr
+        }</span>
+        <span class="cov4" title="9">return ParsePercentile(floatVal)</span>
+}
+
+func (p *Percentile) Normalized() float64 <span class="cov10" title="189">{
+        return float64(*p)
+}</span>
+
+func (p *Percentile) AsPercent() float64 <span class="cov9" title="138">{
+        return p.Normalized() * 100.0
+}</span>
+
+func (p *Percentile) Name() string <span class="cov6" title="27">{
+        percentile := p.AsPercent()
+
+        formattedStr := fmt.Sprintf("p%.5f", percentile)
+        return strings.TrimRight(strings.TrimRight(formattedStr, "0"), ".")
+}</span>
+
+func (p *Percentile) AsValue() string <span class="cov6" title="27">{
+        percentile := p.AsPercent()
+
+        formattedStr := fmt.Sprintf("%.5f", percentile)
+        return strings.TrimRight(strings.TrimRight(formattedStr, "0"), ".") + "%"
+}</span>
+
+type LatencyMs int64
+
+func (l *LatencyMs) AsDuration() time.Duration <span class="cov2" title="3">{
+        ms := int64(*l)
+        return time.Duration(ms) * time.Millisecond
+}</span>
+</pre>
+		
+		<pre class="file" id="file28" style="display: none">package uuid
+
+import (
+        "encoding/base64"
+        "io"
+        "time"
+
+        "github.com/gofrs/uuid/v5"
+)
+
+type V7StringGenerator func(time.Time) (string, error)
+
+func NewDeterministicV7(randReader io.Reader) V7StringGenerator <span class="cov7" title="48">{
+        gen := uuid.NewGenWithOptions(
+                uuid.WithRandomReader(randReader),
+        )
+
+        return func(time time.Time) (string, error) </span><span class="cov7" title="48">{
+                uuidV7, err := gen.NewV7AtTime(time)
+                if err != nil </span><span class="cov4" title="9">{
+                        return "", err
+                }</span>
+                <span class="cov7" title="39">return base64.RawURLEncoding.EncodeToString(uuidV7.Bytes()), nil</span>
+        }
+}
+
+type ConstantRandReader struct {
+}
+
+func (m *ConstantRandReader) Read(p []byte) (n int, err error) <span class="cov7" title="48">{
+        for i := 0; i &lt; len(p); i++ </span><span class="cov10" title="240">{
+                p[i] = byte(1)
+        }</span>
+        <span class="cov7" title="48">return len(p), nil</span>
+}
+
+type ErrorRandReader struct {
+}
+
+func (m *ErrorRandReader) Read(_ []byte) (n int, err error) <span class="cov3" title="6">{
+        return 0, io.EOF
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
